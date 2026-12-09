@@ -69,12 +69,12 @@ export function FirstTimeExperience({ onComplete }: FirstTimeExperienceProps) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl p-8 max-w-md w-full border border-gray-200 dark:border-slate-800"
+            className="bg-surface rounded-2xl shadow-2xl p-8 max-w-md w-full border border-edge"
           >
             <div className="text-center space-y-6">
               <div>
                 <h2 className="text-3xl font-bold mb-2">
-                  <span className="text-gray-500 dark:text-slate-400">This is Clue</span><span className="bg-gradient-to-r from-indigo-500 via-indigo-400 to-indigo-500 bg-clip-text text-transparent">Lux</span>
+                  <span className="text-gray-500 dark:text-slate-400">This is Clue</span><span className="ml-1 px-2 rounded-lg bg-pastel-lilac text-[#2a2723] border-2 border-[var(--neo-line)] shadow-neo-sm">Lux</span>
                 </h2>
                 <p className="text-gray-600 dark:text-gray-400 text-sm">
                   Watch how it works
@@ -97,17 +97,17 @@ export function FirstTimeExperience({ onComplete }: FirstTimeExperienceProps) {
               )}
 
               {/* Color legend */}
-              <div className="space-y-2 text-left bg-gray-50 dark:bg-slate-800 rounded-lg p-4">
+              <div className="space-y-2 text-left bg-paper rounded-lg p-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-emerald-500 rounded"></div>
+                  <div className="w-8 h-8 bg-tile-correct border-2 border-ink/80 shadow-pop rounded-md"></div>
                   <span className="text-sm text-gray-700 dark:text-gray-300">Right spot</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-amber-500 rounded"></div>
+                  <div className="w-8 h-8 bg-tile-present border-2 border-ink/80 shadow-pop rounded-md"></div>
                   <span className="text-sm text-gray-700 dark:text-gray-300">Wrong spot</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-slate-400 dark:bg-slate-600 rounded"></div>
+                  <div className="w-8 h-8 bg-tile-absent border-2 border-ink/80 shadow-pop rounded-md"></div>
                   <span className="text-sm text-gray-700 dark:text-gray-300">Not in word</span>
                 </div>
               </div>
@@ -125,7 +125,7 @@ export function FirstTimeExperience({ onComplete }: FirstTimeExperienceProps) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl p-8 max-w-md w-full border border-gray-200 dark:border-slate-800"
+            className="bg-surface rounded-2xl shadow-2xl p-8 max-w-md w-full border border-edge"
           >
             <div className="text-center space-y-6">
               <div>
@@ -140,7 +140,7 @@ export function FirstTimeExperience({ onComplete }: FirstTimeExperienceProps) {
 
               {/* Hint bar examples */}
               <div className="space-y-4 py-4">
-                <div className="flex items-center gap-4 bg-gray-50 dark:bg-slate-800 rounded-lg p-4">
+                <div className="flex items-center gap-4 bg-paper rounded-lg p-4">
                   <div className="relative h-1 w-2 bg-slate-300 dark:bg-slate-700 opacity-20 rounded-full"></div>
                   <span className="text-sm text-gray-700 dark:text-gray-300">Locked hint</span>
                 </div>
@@ -156,18 +156,18 @@ export function FirstTimeExperience({ onComplete }: FirstTimeExperienceProps) {
                   </motion.div>
                 )}
 
-                <div className="flex items-center gap-4 bg-gray-50 dark:bg-slate-800 rounded-lg p-4">
+                <div className="flex items-center gap-4 bg-paper rounded-lg p-4">
                   <div className="relative h-1 w-3 bg-blue-500 opacity-60 rounded-full"></div>
                   <span className="text-sm text-gray-700 dark:text-gray-300">Already viewed</span>
                 </div>
               </div>
 
               {/* Hint cost explanation */}
-              <div className="bg-indigo-50 dark:bg-indigo-950/30 rounded-lg p-4 border border-indigo-200 dark:border-indigo-800">
-                <p className="text-sm text-indigo-900 dark:text-indigo-200 font-medium mb-1">
+              <div className="bg-pastel-lilac rounded-xl p-4 border-2 border-[var(--neo-line)] shadow-neo-sm">
+                <p className="text-sm text-[#2a2723] font-bold mb-1">
                   ⚡ Hint System
                 </p>
-                <p className="text-xs text-indigo-700 dark:text-indigo-300">
+                <p className="text-xs text-[#2a2723]">
                   Earlier hints are harder. Hints reveal one at a time, in order. Use fewer to show skill!
                 </p>
               </div>

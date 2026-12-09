@@ -63,8 +63,8 @@ export function HintDisplay({ hints, onRevealHint, gameOver = false }: HintDispl
           onClick={() => setIsExpanded(!isExpanded)}
           className={`relative z-10 w-full flex items-center justify-between px-3 py-2 rounded-[6px] hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors ${
             showStreak
-              ? 'bg-white dark:bg-slate-900 border-0'
-              : 'bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700'
+              ? 'bg-surface border-0'
+              : 'bg-surface border border-edge'
           }`}
         >
           <div className="flex items-center gap-2">
@@ -109,13 +109,13 @@ export function HintDisplay({ hints, onRevealHint, gameOver = false }: HintDispl
               return (
                 <Card
                   key={hint.index}
-                  className="p-2.5 bg-gray-50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-800"
+                  className="p-2.5 bg-gray-50 dark:bg-slate-800/50 border-edge cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-800"
                   onClick={() => handlePostGameHintClick(hint.index)}
                 >
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-gray-400 dark:text-gray-500 font-semibold shrink-0">Hint {hint.index + 1}:</span>
                     {solvedWithoutToast === hint.index ? (
-                      <p className="text-xs text-indigo-600 dark:text-indigo-400 font-medium">You solved without this hint!</p>
+                      <p className="text-xs text-ink-soft font-medium">You solved without this hint!</p>
                     ) : (
                       <p className="text-xs text-gray-400 dark:text-gray-500">Not used</p>
                     )}
@@ -130,7 +130,7 @@ export function HintDisplay({ hints, onRevealHint, gameOver = false }: HintDispl
               return (
                 <Card
                   key={hint.index}
-                  className="p-2.5 bg-gray-50 dark:bg-slate-800/30 border-gray-200 dark:border-slate-700 opacity-60"
+                  className="p-2.5 bg-gray-50 dark:bg-slate-800/30 border-edge opacity-60"
                 >
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-gray-400 dark:text-gray-500 font-semibold shrink-0">Hint {hint.index + 1}:</span>

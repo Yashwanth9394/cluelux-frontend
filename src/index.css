@@ -2,6 +2,38 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Warm paper + pastel tokens. Light = cream paper, dark = warm charcoal. */
+:root {
+  --paper: #f7f5f0;
+  --surface: #fdfcf9;
+  --ink: #2a2723;
+  --ink-soft: #6e6a62;
+  --edge: rgba(42, 39, 35, 0.16);
+  --tile-correct: #a8f0d0;
+  --tile-present: #ffe58a;
+  --tile-absent: #d9d4c8;
+  --soft-shadow: 0 1px 2px rgba(42, 39, 35, 0.06), 0 4px 14px rgba(42, 39, 35, 0.08);
+  --pop-shadow: 2px 2px 0 rgba(42, 39, 35, 0.85);
+  --neo-line: #2a2723;
+  --neo-shadow: 3px 3px 0 #2a2723;
+  --neo-shadow-sm: 2px 2px 0 #2a2723;
+}
+.dark {
+  --paper: #161513;
+  --surface: #1e1d1b;
+  --ink: #e6e2da;
+  --ink-soft: #a9a397;
+  --edge: rgba(255, 255, 255, 0.1);
+  --tile-correct: #a8f0d0;
+  --tile-present: #ffe58a;
+  --tile-absent: #3a3733;
+  --soft-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.35);
+  --pop-shadow: 2px 2px 0 rgba(0, 0, 0, 0.7);
+  --neo-line: #e6e2da;
+  --neo-shadow: 3px 3px 0 #e6e2da;
+  --neo-shadow-sm: 2px 2px 0 #e6e2da;
+}
+
 /* Typography defaults - Steve Jobs approved */
 @layer base {
   /* iOS-specific fixes for viewport and keyboard */
@@ -14,7 +46,7 @@
   }
 
   body {
-    @apply font-sans antialiased;
+    @apply font-sans antialiased bg-paper text-ink;
     font-size: 16px;
     line-height: 1.5;
     /* iOS viewport fix - use dvh (dynamic viewport height) */

@@ -38,6 +38,17 @@ module.exports = {
           '50%': { opacity: '0.6', transform: 'scale(1.15)' },
         },
       },
+      boxShadow: {
+        // Flat sticker shadow for revealed tiles/keys
+        pop: 'var(--pop-shadow)',
+        // Neo-brutalism: zero-blur hard offset
+        neo: 'var(--neo-shadow)',
+        'neo-sm': 'var(--neo-shadow-sm)',
+        soft: 'var(--soft-shadow)',
+      },
+      transitionTimingFunction: {
+        spring: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+      },
       animation: {
         shimmer: 'shimmer 2s infinite',
         shake: 'shake 0.5s ease-in-out',
@@ -51,6 +62,27 @@ module.exports = {
         mono: ['"DM Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       colors: {
+        // Warm paper / ink surface system + soft pastels (palette borrowed from
+        // jellykit.site's feel; fonts stay ours). Values live in index.css so
+        // light/dark switch in one place.
+        paper: 'var(--paper)',
+        surface: 'var(--surface)',
+        ink: { DEFAULT: 'var(--ink)', soft: 'var(--ink-soft)' },
+        edge: 'var(--edge)',
+        tile: {
+          correct: 'var(--tile-correct)',
+          present: 'var(--tile-present)',
+          absent: 'var(--tile-absent)',
+        },
+        // Soft pastel set (palette idea from 1st-pouf, MIT) used for fills.
+        pastel: {
+          pink: '#ffb3d1',
+          lilac: '#c9a8ff',
+          sky: '#9ec8ff',
+          mint: '#a8f0d0',
+          butter: '#ffe58a',
+          peach: '#ffb38a',
+        },
         // The one warm accent: lit hints. Everything else stays cool slate/indigo.
         lux: {
           DEFAULT: '#F5B83D',

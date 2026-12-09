@@ -44,7 +44,7 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
       <div className="fixed inset-0 z-40" onClick={() => onOpenChange(false)} />
       <div
         ref={panelRef}
-        className="fixed top-12 right-4 z-50 w-64 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-xl shadow-xl p-4 space-y-4"
+        className="fixed top-12 right-4 z-50 w-64 bg-surface border border-edge rounded-xl shadow-xl p-4 space-y-4"
       >
         <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">Settings</h3>
 
@@ -77,7 +77,7 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
               {user.picture ? (
                 <img src={user.picture} alt="" className="w-8 h-8 rounded-full" referrerPolicy="no-referrer" />
               ) : (
-                <div className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white text-xs font-bold">
+                <div className="w-8 h-8 rounded-full bg-pastel-lilac border-2 border-[var(--neo-line)] flex items-center justify-center text-[#2a2723] text-xs font-bold">
                   {user.name.charAt(0).toUpperCase()}
                 </div>
               )}

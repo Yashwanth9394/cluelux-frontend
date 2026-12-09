@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { logError } from '../services/errorLog';
+import { NEO_BUTTER } from '../lib/neo';
 
 interface Props {
   children: ReactNode;
@@ -47,7 +48,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </pre>
             <button
               onClick={this.handleReload}
-              className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition-colors"
+              className={`px-5 py-2.5 text-sm ${NEO_BUTTER}`}
             >
               Reload
             </button>

@@ -90,7 +90,7 @@ export function PrivacyPolicy({ onBack }: { onBack: () => void }) {
             <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-2">Contact</h2>
             <p>
               Questions about your data? Email us at{' '}
-              <a href="mailto:hello@cluelux.com" className="text-indigo-600 dark:text-indigo-400 hover:underline">
+              <a href="mailto:hello@cluelux.com" className="text-ink underline decoration-pastel-lilac decoration-2 underline-offset-2 hover:decoration-4">
                 hello@cluelux.com
               </a>
             </p>

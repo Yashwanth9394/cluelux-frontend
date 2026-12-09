@@ -10,6 +10,7 @@ import type { TileState, KeyState, GameStatus, HintState } from '../types/game.t
 import { getRevisionWords, recordWordResult, type VocabWordResult } from '../lib/vocabStore';
 import { trackGuess, trackHintRevealed, trackGameEnd } from '../lib/analytics';
 import vocabData from '../data/vocab-words.json';
+import { NEO_BUTTER } from '../lib/neo';
 
 function CloseIcon({ className }: { className?: string }) {
   return (
@@ -47,7 +48,7 @@ export function ReviseExperience({ onExit }: ReviseExperienceProps) {
   if (revisionWords.length === 0) {
     return (
       <div className="min-h-screen bg-white dark:bg-slate-950 flex flex-col font-sans">
-        <header className="border-b border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+        <header className="border-b border-edge bg-white dark:bg-slate-950">
           <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between">
             <h1 className="font-display text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">ClueLux</h1>
             <Button variant="ghost" size="icon" onClick={onExit} aria-label="Close" className="w-9 h-9">
@@ -205,7 +206,7 @@ function ReviseWordPlayer({ word, performance, wordIndex, totalWords, results, s
     const wins = results.filter(r => r.won).length;
     return (
       <div className="min-h-screen bg-white dark:bg-slate-950 flex flex-col font-sans">
-        <header className="border-b border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+        <header className="border-b border-edge bg-white dark:bg-slate-950">
           <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between">
             <h1 className="font-display text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">ClueLux</h1>
             <Button variant="ghost" size="icon" onClick={onExit} aria-label="Close" className="w-9 h-9">
@@ -242,11 +243,11 @@ function ReviseWordPlayer({ word, performance, wordIndex, totalWords, results, s
 
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 flex flex-col font-sans">
-      <header className="border-b border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+      <header className="border-b border-edge bg-white dark:bg-slate-950">
         <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <h1 className="font-display text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">ClueLux</h1>
-            <span className="px-2 py-0.5 text-xs font-semibold rounded-lg bg-gradient-to-r from-amber-800 to-indigo-900 text-amber-200">
+            <span className="px-2 py-0.5 text-xs font-semibold rounded-lg bg-pastel-peach text-[#2a2723] border-2 border-[var(--neo-line)]">
               Revise
             </span>
           </div>
@@ -311,7 +312,7 @@ function ReviseWordPlayer({ word, performance, wordIndex, totalWords, results, s
                 {gameStatus === 'won' ? '✅ Got it!' : `The word was ${word.word}`}
               </p>
             </div>
-            <Button onClick={onNext} className="w-full h-11 bg-gradient-to-r from-indigo-900 to-amber-500 text-white hover:opacity-90">
+            <Button onClick={onNext} className={`w-full h-11 ${NEO_BUTTER}`}>
               {wordIndex < totalWords - 1 ? 'Next Word →' : 'See Results'}
             </Button>
           </div>

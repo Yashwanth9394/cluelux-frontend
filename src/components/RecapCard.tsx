@@ -10,9 +10,9 @@ interface RecapCardProps {
 }
 
 const TILE_CLASS: Record<TileState, string> = {
-  correct: 'bg-emerald-500 text-white',
-  present: 'bg-amber-500 text-white',
-  absent: 'bg-slate-400 text-white dark:bg-slate-600',
+  correct: 'bg-tile-correct text-[#2a2723]',
+  present: 'bg-tile-present text-[#2a2723]',
+  absent: 'bg-tile-absent text-ink',
   filled: 'bg-slate-300 text-slate-900',
   empty: 'bg-slate-200 text-slate-900',
 };

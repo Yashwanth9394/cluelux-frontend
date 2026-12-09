@@ -36,6 +36,7 @@ import { ReviseExperience } from './components/ReviseExperience';
 import { getAccessTier } from './lib/archiveStore';
 import { saveActiveView, loadActiveView } from './lib/vocabStore';
 import { trackGuess, trackHintRevealed, trackGameEnd, trackModeSwitch, trackShare, trackDropOff } from './lib/analytics';
+import { NEO_BUTTER, NEO_MINT } from './lib/neo';
 
 // The archive and special puzzles stay dark unless this is explicitly on.
 const ARCHIVE_ENABLED = import.meta.env.VITE_FEATURE_ARCHIVE === 'true';
@@ -437,11 +438,11 @@ export default function App() {
   // Show loading screen while fetching daily word
   if (isLoading) {
     return (
-      <div className="h-full bg-white dark:bg-slate-950 flex flex-col font-sans overflow-hidden">
+      <div className="h-full bg-paper flex flex-col font-sans overflow-hidden">
         <Toaster />
 
         {/* Header */}
-        <header className="border-b border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+        <header className="border-b border-edge bg-paper">
           <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between">
             <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-gray-900 dark:text-gray-100">
               ClueLux
@@ -467,10 +468,10 @@ export default function App() {
   // it, so the other views (archive, vocab, revise) still open normally.
   if (loadFailed && view === 'daily') {
     return (
-      <div className="h-full bg-white dark:bg-slate-950 flex flex-col font-sans overflow-hidden">
+      <div className="h-full bg-paper flex flex-col font-sans overflow-hidden">
         <Toaster />
 
-        <header className="border-b border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+        <header className="border-b border-edge bg-paper">
           <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between">
             <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-gray-900 dark:text-gray-100">
               ClueLux
@@ -514,7 +515,7 @@ export default function App() {
   const isFinished = gameStatus !== 'playing';
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-950 flex flex-col font-sans">
+    <div className="min-h-screen bg-paper flex flex-col font-sans">
       <Toaster />
 
       {/* First Time Experience Tutorial */}
@@ -523,7 +524,7 @@ export default function App() {
       )}
 
       {/* Header - Clean and minimal with 8px grid spacing */}
-      <header className="border-b border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+      <header className="border-b border-edge bg-paper">
         <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
           {/* Compact title for mobile - min-w-0 + flex-wrap so this shrinks/wraps
               instead of pushing the icon buttons off-screen at large text sizes */}
@@ -535,7 +536,7 @@ export default function App() {
               <div className="relative">
                 <button
                   onClick={() => setShowViewDropdown(!showViewDropdown)}
-                  className="flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded-lg border border-amber-400/50 dark:border-amber-700/50 bg-gradient-to-r from-indigo-950/10 to-amber-500/10 text-amber-800 dark:text-amber-300 hover:from-indigo-950/20 hover:to-amber-500/20 transition-colors cursor-pointer"
+                  className="flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded-lg border-2 border-[var(--neo-line)] bg-pastel-lilac text-[#2a2723] shadow-neo-sm hover:brightness-95 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
                 >
                   {view === 'daily' ? 'Daily' : view === 'archive' ? 'Archive' : view === 'vocab' ? 'Vocab' : 'Revise'}
                   <span className="text-[10px] leading-none opacity-60" aria-hidden="true">▼</span>
@@ -543,14 +544,14 @@ export default function App() {
                 {showViewDropdown && (
                   <>
                     <div className="fixed inset-0 z-30" onClick={() => setShowViewDropdown(false)} />
-                    <div className="absolute top-full left-0 mt-1 z-40 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg shadow-lg overflow-hidden min-w-[110px]">
+                    <div className="absolute top-full left-0 mt-1 z-40 bg-surface border border-edge rounded-lg shadow-lg overflow-hidden min-w-[110px]">
                       {(['daily', 'archive'] as const).map((v) => (
                         <button
                           key={v}
                           onClick={() => { changeView(v); setShowViewDropdown(false); }}
                           className={`w-full text-left px-3 py-2 text-xs font-medium transition-colors ${
                             view === v
-                              ? 'bg-gradient-to-r from-indigo-950/10 to-amber-500/10 text-amber-800 dark:text-amber-300'
+                              ? 'bg-pastel-lilac text-[#2a2723]'
                               : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800'
                           }`}
                         >
@@ -629,7 +630,7 @@ export default function App() {
         {/* Keyboard — or post-game actions when finished */}
         {isFinished ? (
           <div className="mt-3 mx-auto w-full max-w-md space-y-2 pb-4">
-            <Button onClick={handleShare} className="w-full h-11 bg-gradient-to-r from-indigo-900 to-amber-500 text-white hover:opacity-90">
+            <Button onClick={handleShare} className={`w-full h-11 ${NEO_BUTTER}`}>
               <span className="mr-2" aria-hidden="true">📤</span>
               Share Result
             </Button>
@@ -700,11 +701,11 @@ export default function App() {
 
                 {/* Countdown to next puzzle */}
                 {gameMode === 'daily' && (
-                  <div className="text-center p-4 bg-gradient-to-br from-indigo-950/5 to-amber-50 dark:from-indigo-950/30 dark:to-amber-950/20 rounded-xl border border-amber-200 dark:border-amber-800/40">
+                  <div className="text-center p-4 bg-pastel-butter [&_*]:!text-[#2a2723] rounded-2xl border-2 border-[var(--neo-line)] shadow-neo-sm">
                     {timeUntilNext === '0:00:00' ? (
                       <div className="space-y-3">
                         <p className="text-sm font-medium text-gray-500 dark:text-gray-400">New puzzle available!</p>
-                        <Button onClick={handleNewGame} className="w-full bg-gradient-to-r from-indigo-900 to-amber-500 text-white hover:opacity-90">
+                        <Button onClick={handleNewGame} className={`w-full ${NEO_MINT}`}>
                           ↻ Load New Puzzle
                         </Button>
                       </div>
@@ -719,7 +720,7 @@ export default function App() {
 
                 {/* Action buttons */}
                 <div className="flex flex-col gap-2">
-                  <Button onClick={handleShare} className="w-full bg-gradient-to-r from-indigo-900 to-amber-500 text-white hover:opacity-90">
+                  <Button onClick={handleShare} className={`w-full ${NEO_BUTTER}`}>
                     <span className="mr-2" aria-hidden="true">📤</span>
                     Share Result
                   </Button>
@@ -791,21 +792,21 @@ export default function App() {
               <div>
                 <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">Daily Challenge</h3>
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="text-center p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                  <div className="text-center p-4 bg-pastel-mint [&_div]:!text-[#2a2723] rounded-2xl border-2 border-[var(--neo-line)] shadow-neo-sm">
                     <div className="text-3xl font-bold text-gray-900 dark:text-gray-100">{stats.totalGames}</div>
                     <div className="text-xs text-gray-600 dark:text-gray-400">Games Played</div>
                   </div>
-                  <div className="text-center p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                  <div className="text-center p-4 bg-pastel-sky [&_div]:!text-[#2a2723] rounded-2xl border-2 border-[var(--neo-line)] shadow-neo-sm">
                     <div className="text-3xl font-bold text-gray-900 dark:text-gray-100">
                       {stats.totalGames > 0 ? Math.round((stats.wins / stats.totalGames) * 100) : 0}%
                     </div>
                     <div className="text-xs text-gray-600 dark:text-gray-400">Win Rate</div>
                   </div>
-                  <div className="text-center p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                  <div className="text-center p-4 bg-pastel-pink [&_div]:!text-[#2a2723] rounded-2xl border-2 border-[var(--neo-line)] shadow-neo-sm">
                     <div className="text-3xl font-bold text-gray-900 dark:text-gray-100">{stats.currentStreak}</div>
                     <div className="text-xs text-gray-600 dark:text-gray-400">Current Streak</div>
                   </div>
-                  <div className="text-center p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                  <div className="text-center p-4 bg-pastel-lilac [&_div]:!text-[#2a2723] rounded-2xl border-2 border-[var(--neo-line)] shadow-neo-sm">
                     <div className="text-3xl font-bold text-gray-900 dark:text-gray-100">{stats.maxStreak}</div>
                     <div className="text-xs text-gray-600 dark:text-gray-400">Max Streak</div>
                   </div>
@@ -827,11 +828,11 @@ export default function App() {
               <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
                 <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">Achievements</h3>
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="text-center p-4 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950 dark:to-orange-950 rounded-lg border border-amber-200 dark:border-amber-800">
+                  <div className="text-center p-4 bg-pastel-peach [&_div]:!text-[#2a2723] rounded-2xl border-2 border-[var(--neo-line)] shadow-neo-sm">
                     <div className="text-3xl font-bold text-amber-800 dark:text-amber-200">{stats.noHintStreak}</div>
                     <div className="text-xs text-amber-700 dark:text-amber-300 font-medium">No Hint Streak</div>
                   </div>
-                  <div className="text-center p-4 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950 dark:to-orange-950 rounded-lg border border-amber-200 dark:border-amber-800">
+                  <div className="text-center p-4 bg-pastel-peach [&_div]:!text-[#2a2723] rounded-2xl border-2 border-[var(--neo-line)] shadow-neo-sm">
                     <div className="text-3xl font-bold text-amber-800 dark:text-amber-200">{stats.maxNoHintStreak}</div>
                     <div className="text-xs text-amber-700 dark:text-amber-300 font-medium">Best No Hint Streak</div>
                   </div>
@@ -870,7 +871,7 @@ export default function App() {
       </Dialog>
 
       {/* Footer */}
-      <footer className="py-3 bg-white dark:bg-slate-950">
+      <footer className="py-3 bg-paper">
         <div className="max-w-4xl mx-auto px-4 text-center text-[11px] text-gray-400 dark:text-slate-600 space-y-1">
           <p>#{challenge.gameNumber} · {challenge.date}</p>
           <p>

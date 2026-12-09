@@ -102,7 +102,7 @@ export function GameBoard({ guesses, currentGuess, evaluations, maxGuesses, word
 
   return (
     <div className="relative">
-      <div className="rounded-2xl p-2 sm:p-3 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800">
+      <div className="rounded-3xl p-2 sm:p-3 bg-surface border border-edge shadow-soft">
         <div className="flex flex-col gap-1">
           {rows.map((row, rowIndex) => {
             // Skip light bar for first row (rowIndex 0)
@@ -190,7 +190,7 @@ export function GameBoard({ guesses, currentGuess, evaluations, maxGuesses, word
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-4">
           <div 
             ref={popupRef}
-            className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl p-8 max-w-md w-full border border-gray-200 dark:border-slate-800"
+            className="bg-surface rounded-2xl shadow-xl p-8 max-w-md w-full border border-edge"
           >
             <div className="flex items-start gap-4">
               <div className="text-4xl">
