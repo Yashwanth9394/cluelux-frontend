@@ -52,10 +52,27 @@
       <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png?v=2" />
       <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
       <title>ClueLux - Daily Word Puzzle</title>
+      <style>
+        #seo-fallback{max-width:640px;margin:0 auto;padding:24px 20px;font:16px/1.6 "Instrument Sans",system-ui,sans-serif;color:#2a2723}
+        #seo-fallback h1{font:700 28px/1.15 "Bricolage Grotesque","Instrument Sans",sans-serif;letter-spacing:-.02em}
+        #seo-fallback h2{font:700 20px/1.2 "Bricolage Grotesque","Instrument Sans",sans-serif;margin-top:1.4em}
+        #seo-fallback a{color:#2a2723}
+      </style>
     </head>
 
     <body>
-      <div id="root"></div>
+      <div id="root">
+        <!-- Plain HTML for crawlers and for the instant before the app loads. The app replaces it on start. -->
+        <main id="seo-fallback">
+          <h1>ClueLux: a daily word puzzle where the clues light the way</h1>
+          <p>ClueLux gives you one new word every day. You have six guesses to find it, and every wrong guess unlocks a new clue to help you.</p>
+          <p>Green letters are in the right spot, yellow letters are in the word but in a different spot, and grey letters are not in the word. Use as few clues as you can to get the best result.</p>
+          <p>After every game you see what the word means, an example sentence and where the word comes from, so each puzzle teaches you something. A new word arrives every day at midnight Eastern Time.</p>
+          <p><a href="/about/">How ClueLux works</a> &middot; <a href="/puzzle/">Past answers</a></p>
+          <h2>Recent answers</h2>
+          <ul><!--RECENT_PUZZLES--></ul>
+        </main>
+      </div>
       <script type="module" src="/src/main.tsx"></script>
     </body>
   </html>

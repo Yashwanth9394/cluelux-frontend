@@ -64,6 +64,7 @@
       "scripts": {
             "dev": "npx vite",
             "build": "npx vite build",
+            "postbuild": "node scripts/generate-seo.mjs",
             "preview": "npx vite preview",
             "extract-words": "node scripts/extract_wordlists.js"
       }
