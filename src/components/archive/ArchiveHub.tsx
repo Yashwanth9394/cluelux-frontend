@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Button } from '../ui/button';
-import { describeDate, getTodayET } from '../../lib/dates';
+import { daysBetween, describeDate, getTodayET } from '../../lib/dates';
 import { ArchiveCalendar, type DayTone } from './ArchiveCalendar';
 import {
   SPECIAL_DAILY_LIMIT,
@@ -12,7 +12,6 @@ import {
   type AccessTier,
 } from '../../lib/archiveStore';
 import {
-  ARCHIVE_WINDOW_DAYS,
   ArchiveUnavailableError,
   fetchArchiveDay,
   getArchiveFloor,
@@ -112,14 +111,14 @@ export function ArchiveHub({ tier, onPlay, onSignOut, onBack }: ArchiveHubProps)
             <ArchiveCalendar
               today={today}
               floor={floor}
-              openDays={ARCHIVE_WINDOW_DAYS}
+              openDays={daysBetween(floor, today)}
               toneFor={toneFor}
               loadingDate={loadingDate}
               onSelect={playDay}
             />
           </div>
           <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            The last {ARCHIVE_WINDOW_DAYS} days are open. Earlier days unlock with a subscription, coming soon.
+            Yesterday is open to everyone. Sign in with Google to play every earlier day.
           </p>
         </section>
 
