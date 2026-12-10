@@ -9,7 +9,7 @@
       <meta name="apple-mobile-web-app-status-bar-style" content="default" />
       <meta name="apple-mobile-web-app-title" content="ClueLux" />
       <meta name="mobile-web-app-capable" content="yes" />
-      <meta name="description" content="A daily word puzzle game with progressive hints. Guess the word in 6 tries." />
+      <meta name="description" content="A daily word puzzle with clues. Guess the word in six tries, unlock clues as you go, and learn what each word means. A new word every day." />
       <link rel="canonical" href="%VITE_SITE_URL%/" />
 
       <!-- Apply the saved theme before first paint so dark mode never flashes light. -->
@@ -33,16 +33,16 @@
 
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content="ClueLux" />
-      <meta property="og:title" content="ClueLux - Daily Word Puzzle" />
-      <meta property="og:description" content="A daily word puzzle game with progressive hints. Guess the word in 6 tries." />
+      <meta property="og:title" content="ClueLux – Daily Word Puzzle With Clues" />
+      <meta property="og:description" content="A daily word puzzle with clues. Guess the word in six tries, unlock clues as you go, and learn what each word means. A new word every day." />
       <meta property="og:url" content="%VITE_SITE_URL%/" />
       <meta property="og:image" content="%VITE_SITE_URL%/og-image.png" />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
       <meta property="og:image:alt" content="ClueLux: a daily word puzzle where the clues light the way" />
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content="ClueLux - Daily Word Puzzle" />
-      <meta name="twitter:description" content="A daily word puzzle game with progressive hints. Guess the word in 6 tries." />
+      <meta name="twitter:title" content="ClueLux – Daily Word Puzzle With Clues" />
+      <meta name="twitter:description" content="A daily word puzzle with clues. Guess the word in six tries, unlock clues as you go, and learn what each word means. A new word every day." />
       <meta name="twitter:image" content="%VITE_SITE_URL%/og-image.png" />
 
       <link rel="manifest" href="/manifest.webmanifest" />
@@ -51,7 +51,18 @@
       <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2" />
       <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png?v=2" />
       <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-      <title>ClueLux - Daily Word Puzzle</title>
+      <title>ClueLux – Daily Word Puzzle With Clues (Guess the Word in 6 Tries)</title>
+
+      <meta name="robots" content="index,follow,max-image-preview:large" />
+      <link rel="alternate" type="application/rss+xml" title="ClueLux daily answers" href="/feed.xml" />
+      <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+      <script type="application/ld+json">
+        {"@context":"https://schema.org","@graph":[
+          {"@type":"WebSite","@id":"https://cluelux.com/#website","url":"https://cluelux.com/","name":"ClueLux","description":"A daily word puzzle with clues.","inLanguage":"en"},
+          {"@type":"Organization","@id":"https://cluelux.com/#org","name":"ClueLux","url":"https://cluelux.com/","logo":"https://cluelux.com/icons/icon-512.png","sameAs":["https://instagram.com/playcluelux"],"email":"hello@cluelux.com"},
+          {"@type":"WebApplication","@id":"https://cluelux.com/#game","name":"ClueLux","url":"https://cluelux.com/","applicationCategory":"GameApplication","genre":"Word game","operatingSystem":"Any (web browser)","description":"A daily word puzzle. Guess one word in six tries; each wrong guess unlocks a clue. After each game, see the meaning, an example sentence and the word's origin.","publisher":{"@id":"https://cluelux.com/#org"}}
+        ]}
+      </script>
       <style>
         #seo-fallback{max-width:640px;margin:0 auto;padding:24px 20px;font:16px/1.6 "Instrument Sans",system-ui,sans-serif;color:#2a2723}
         #seo-fallback h1{font:700 28px/1.15 "Bricolage Grotesque","Instrument Sans",sans-serif;letter-spacing:-.02em}
