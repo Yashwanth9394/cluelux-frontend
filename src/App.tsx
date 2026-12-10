@@ -109,6 +109,12 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [view, setView] = useState<'daily' | 'archive' | 'vocab' | 'revise' | 'dashboard'>(() => {
     if (window.location.hash === '#ops-7x9k2m') return 'dashboard';
+    // Deep link from the /archive/ page: "Play the Archive" opens straight to it.
+    if (new URLSearchParams(window.location.search).get('play') === 'archive') {
+      saveActiveView('archive');
+      window.history.replaceState(null, '', '/');
+      return 'archive';
+    }
     const saved = loadActiveView();
     if (saved && (saved === 'vocab' || saved === 'revise' || saved === 'archive')) {
       // Only restore non-daily view if daily has been played
