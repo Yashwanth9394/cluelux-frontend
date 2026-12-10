@@ -87,6 +87,9 @@ export async function fetchDailyWord(signal?: AbortSignal, baseUrl: string = API
   const preview = getPreviewOverride();
   const sharedDate = getSharedDateOverride();
   let fullUrl: string;
+  // When no specific day was asked for, the answer must be today's (ET). A CDN copy
+  // from yesterday is rejected so the retry goes to the other route instead.
+  let mustBeToday: string | null = null;
   if (preview) {
     console.warn(`[DEV PREVIEW] Loading ${preview.date} instead of today. Remove VITE_PREVIEW_DATE from .env.local to go back to normal.`);
     fullUrl = `${PREVIEW_API_URL}/daily-word?previewDate=${preview.date}&previewKey=${preview.key}`;
@@ -97,6 +100,7 @@ export async function fetchDailyWord(signal?: AbortSignal, baseUrl: string = API
     // This ensures each day gets a unique URL, so CloudFront caches separately
     // No manual invalidation needed! 🎯
     const today = getTodayET();
+    mustBeToday = today;
     fullUrl = `${baseUrl}/daily-word?v=${today}`;
   }
 
@@ -123,6 +127,10 @@ export async function fetchDailyWord(signal?: AbortSignal, baseUrl: string = API
     // Validate response
     if (!data.word || !data.hints || !Array.isArray(data.hints)) {
       throw new Error('Invalid response format from API');
+    }
+
+    if (mustBeToday !== null && data.date !== mustBeToday) {
+      throw new Error(`Stale word: got ${data.date}, wanted ${mustBeToday}`);
     }
 
     return data;
@@ -169,6 +177,7 @@ function failureReason(error: unknown): string {
   const status = message.match(/status: (\d+)/);
   if (status) return `http_${status[1]}`;
   if (message.startsWith('Invalid response')) return 'invalid_response';
+  if (message.startsWith('Stale word')) return 'stale_word';
   return 'network';
 }
 

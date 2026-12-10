@@ -945,7 +945,7 @@ export default function App() {
           <p>
             <a href="/about/" className="hover:text-gray-600 dark:hover:text-slate-400 transition-colors">About</a>
             <span aria-hidden="true"> · </span>
-            <a href="/puzzle/" className="hover:text-gray-600 dark:hover:text-slate-400 transition-colors">Past answers</a>
+            <a href="/archive/" className="hover:text-gray-600 dark:hover:text-slate-400 transition-colors">Archive</a>
             <span aria-hidden="true"> · </span>
             <a href="mailto:hello@cluelux.com" className="hover:text-gray-600 dark:hover:text-slate-400 transition-colors">Feedback</a>
             {' · '}

@@ -139,7 +139,7 @@ ${[].concat(jsonLd || []).map((j) => `<script type="application/ld+json">${JSON.
 <body>
 <header class="site"><div class="wrap">
 <a class="brand" href="/">${BOLT}<span>ClueLux</span></a>
-<nav aria-label="Main"><a href="/">Play</a><a href="/puzzle/">Past answers</a><a href="/about/">About</a></nav>
+<nav aria-label="Main"><a href="/">Play</a><a href="/archive/">Archive</a><a href="/about/">About</a></nav>
 </div></header>
 <main><div class="wrap">
 ${body}
@@ -160,7 +160,7 @@ function puzzlePage(day, prev, next) {
   const description = `ClueLux #${n} answer for ${when}: ${word}.${meaning} See all ${day.hints.length} clues${day.example ? ', an example sentence' : ''} and how to play.`.slice(0, 300);
   const clues = day.hints.map((h) => `<li>${esc(h)}</li>`).join('\n');
   const parts = [];
-  parts.push(`<p class="crumbs"><a href="/">ClueLux</a> › <a href="/puzzle/">Past answers</a> › #${n}</p>`);
+  parts.push(`<p class="crumbs"><a href="/">ClueLux</a> › <a href="/archive/">Archive</a> › #${n}</p>`);
   parts.push(`<h1>ClueLux #${n} answer: ${esc(word)}</h1>`);
   parts.push(`<p>This is the answer to ClueLux puzzle #${n}, published on ${esc(when)}. The word was <strong>${esc(titleCase(word))}</strong>, a ${word.length}-letter word.</p>`);
   parts.push(`<p><span class="answer" aria-label="Answer">${esc(word)}</span></p>`);
@@ -181,7 +181,7 @@ function puzzlePage(day, prev, next) {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'ClueLux', item: `${SITE}/` },
-        { '@type': 'ListItem', position: 2, name: 'Past answers', item: `${SITE}/puzzle/` },
+        { '@type': 'ListItem', position: 2, name: 'Archive', item: `${SITE}/archive/` },
         { '@type': 'ListItem', position: 3, name: `#${n} ${word}`, item: `${SITE}/puzzle/${day.date}/` },
       ],
     }, {
@@ -198,7 +198,7 @@ function puzzlePage(day, prev, next) {
   });
 }
 
-function hubPage(days) {
+function hubPage(days, legacy = false) {
   const byMonth = new Map();
   for (const d of days) {
     const m = monthLabel(d.date);
@@ -207,17 +207,19 @@ function hubPage(days) {
   }
   const sections = [...byMonth.entries()].map(([m, list]) =>
     `<h2>${esc(m)}</h2>\n<ul class="days">\n${list.map((d) => `<li><a href="/puzzle/${d.date}/">#${gameNumber(d.date)} · ${esc(prettyShort(d.date))} – ${esc(d.word.toUpperCase())}</a></li>`).join('\n')}\n</ul>`).join('\n');
-  const body = `<p class="crumbs"><a href="/">ClueLux</a> › Past answers</p>
-<h1>ClueLux past answers</h1>
+  const body = `<p class="crumbs"><a href="/">ClueLux</a> › Archive</p>
+<h1>ClueLux Archive</h1>
 <p>Every finished ClueLux puzzle, newest first. Each page shows the answer, all of the clues, what the word means and an example sentence. Today's answer is never listed until the day is over.</p>
 ${days.length ? sections : '<p>The first answers will appear here soon.</p>'}
 <p><a class="btn" href="/">Play today's puzzle</a></p>`;
-  return layout({
-    title: 'ClueLux Past Answers – Every Daily Word, Clue and Meaning',
-    description: `Answers, clues and meanings for every finished ClueLux daily word puzzle${days.length ? `, from #${gameNumber(days[days.length - 1].date)} to #${gameNumber(days[0].date)}` : ''}.`,
-    path: '/puzzle/',
+  const page = layout({
+    title: 'ClueLux Archive – Every Past Puzzle, Answer, Clue and Meaning',
+    description: `The ClueLux Archive: answers, clues and meanings for every finished daily word puzzle${days.length ? `, from #${gameNumber(days[days.length - 1].date)} to #${gameNumber(days[0].date)}` : ''}.`,
+    path: '/archive/',
     body,
   });
+  // The old /puzzle/ address: same content, but point search engines at /archive/.
+  return legacy ? page.replace('<meta name="robots" content="index,follow,max-image-preview:large">', '<meta name="robots" content="noindex,follow">') : page;
 }
 
 const FAQ = [
@@ -226,7 +228,7 @@ const FAQ = [
   ['How do the clues work?', 'Every wrong guess unlocks the next clue. You choose whether to open it, and using fewer clues gives you a better result.'],
   ['When does the new word arrive?', 'A new word arrives every day at midnight Eastern Time.'],
   ['Do I need an account?', 'No. You can play without making an account. Signing in with Google is optional and saves your progress across devices.'],
-  ['Where can I find past answers?', 'Every finished puzzle has its own page with the answer, the clues, what the word means and an example sentence. Browse them on the past answers page.'],
+  ['Where is the ClueLux Archive?', 'Every finished puzzle has its own page with the answer, the clues, what the word means and an example sentence. Browse them in the ClueLux Archive.'],
 ];
 
 function aboutPage() {
@@ -243,7 +245,7 @@ function aboutPage() {
 <h2>Why clues?</h2>
 <p>Most word games reward luck with letters. ClueLux is built around learning: each clue points toward the meaning of the word, so you finish knowing something new. After every game you see the meaning, an example sentence and where the word comes from.</p>
 <h2>A new word every day</h2>
-<p>A new puzzle arrives every day at midnight Eastern Time. Keep your streak going by playing on consecutive days, and share your result with friends. You can play without making an account. Browse earlier puzzles in the <a href="/puzzle/">past answers</a> list.</p>
+<p>A new puzzle arrives every day at midnight Eastern Time. Keep your streak going by playing on consecutive days, and share your result with friends. You can play without making an account. Browse earlier puzzles in the <a href="/archive/">ClueLux Archive</a>.</p>
 <h2>Your privacy</h2>
 <p>You do not need an account to play. To count roughly how many people play each day, your device creates a random ID that is not linked to your name or email, and it is deleted after a few days.</p>
 <h2>Frequently asked questions</h2>
@@ -275,7 +277,7 @@ function sitemap(days) {
   const urls = [
     { loc: `${SITE}/`, changefreq: 'daily', priority: '1.0' },
     { loc: `${SITE}/about/`, changefreq: 'monthly', priority: '0.5' },
-    { loc: `${SITE}/puzzle/`, changefreq: 'daily', priority: '0.7' },
+    { loc: `${SITE}/archive/`, changefreq: 'daily', priority: '0.8' },
     ...days.map((d) => ({ loc: `${SITE}/puzzle/${d.date}/`, lastmod: d.date, changefreq: 'never', priority: '0.6' })),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -294,7 +296,7 @@ function llmsTxt(days) {
 ## Key pages
 - [Play today's puzzle](${SITE}/): the game itself. Today's answer is never published until the day is over.
 - [About ClueLux](${SITE}/about/): how the game works, plus frequently asked questions.
-- [Past answers](${SITE}/puzzle/): every finished puzzle with its answer, clues and meaning.
+- [ClueLux Archive](${SITE}/archive/): every finished puzzle with its answer, clues and meaning.
 - [Sitemap](${SITE}/sitemap.xml)
 - [RSS feed of daily answers](${SITE}/feed.xml)
 
@@ -323,7 +325,7 @@ function feedXml(days) {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>ClueLux daily answers</title>
-    <link>${SITE}/puzzle/</link>
+    <link>${SITE}/archive/</link>
     <atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml"/>
     <description>The answer, clues and meaning for every finished ClueLux daily word puzzle.</description>
     <language>en-us</language>
@@ -382,7 +384,9 @@ async function main() {
     const prev = days[i + 1]?.date; // older
     await write(`puzzle/${days[i].date}/index.html`, puzzlePage(days[i], prev, next));
   }
-  await write('puzzle/index.html', hubPage(days));
+  await write('archive/index.html', hubPage(days));
+  // Old address from earlier today: keep it working, but tell search engines the real home is /archive/.
+  await write('puzzle/index.html', hubPage(days, true));
   await write('about/index.html', aboutPage());
   await write('sitemap.xml', sitemap(days));
   await write('llms.txt', llmsTxt(days));
@@ -396,7 +400,7 @@ async function main() {
     await writeFile(indexFile, html.replace('<!--RECENT_PUZZLES-->', recent));
   }
 
-  await pingIndexNow([`${SITE}/`, `${SITE}/puzzle/`, `${SITE}/feed.xml`, ...days.slice(0, 2).map((d) => `${SITE}/puzzle/${d.date}/`)]);
+  await pingIndexNow([`${SITE}/`, `${SITE}/archive/`, `${SITE}/feed.xml`, ...days.slice(0, 2).map((d) => `${SITE}/puzzle/${d.date}/`)]);
 
   console.log(`[seo] wrote ${days.length} puzzle pages, hub, about, sitemap (${days.length + 3} URLs).`);
   if (skipped.length) console.warn(`[seo] skipped ${skipped.length} day(s) with no usable word: ${skipped.slice(0, 10).join(', ')}${skipped.length > 10 ? '...' : ''}`);
