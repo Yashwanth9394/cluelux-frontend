@@ -32,8 +32,8 @@ export function AccessGate({ onGranted, onBack }: AccessGateProps) {
   };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-950 flex flex-col font-sans">
-      <header className="border-b border-slate-200 dark:border-slate-800">
+    <div className="min-h-screen bg-paper flex flex-col font-sans">
+      <header className="border-b border-edge">
         <div className="max-w-md mx-auto px-4 py-2">
           <Button variant="ghost" onClick={onBack} className="-ml-2 h-11 px-3 text-sm">
             <span aria-hidden="true" className="mr-1">←</span> Today's puzzle
@@ -71,7 +71,7 @@ export function AccessGate({ onGranted, onBack }: AccessGateProps) {
           <p id="access-code-error" role="alert" className="min-h-5 text-sm text-red-600 dark:text-red-400">
             {error}
           </p>
-          <Button type="submit" className="w-full h-11 bg-indigo-600 text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-slate-800">Continue</Button>
+          <Button type="submit" className="w-full h-11 disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-slate-800">Continue</Button>
         </form>
 
         <div className="my-6 flex items-center gap-3 text-xs text-slate-400" aria-hidden="true">

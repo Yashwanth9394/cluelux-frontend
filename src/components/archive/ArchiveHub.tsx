@@ -88,8 +88,8 @@ export function ArchiveHub({ tier, onPlay, onSignOut, onBack }: ArchiveHubProps)
   const specialDisabled = !inProgress && remaining <= 0;
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-950 flex flex-col font-sans">
-      <header className="border-b border-slate-200 dark:border-slate-800">
+    <div className="min-h-screen bg-paper flex flex-col font-sans">
+      <header className="border-b border-edge">
         <div className="max-w-md mx-auto px-4 py-2 flex items-center justify-between">
           <Button variant="ghost" onClick={onBack} className="-ml-2 h-11 px-3 text-sm">
             <span aria-hidden="true" className="mr-1">←</span> Today's puzzle
@@ -108,7 +108,7 @@ export function ArchiveHub({ tier, onPlay, onSignOut, onBack }: ArchiveHubProps)
           <h2 id="recent-heading" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             Pick a day
           </h2>
-          <div className="mt-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-3">
+          <div className="mt-3 rounded-2xl border-2 border-[var(--neo-line)] bg-surface shadow-neo-sm p-3">
             <ArchiveCalendar
               today={today}
               floor={floor}
@@ -127,7 +127,7 @@ export function ArchiveHub({ tier, onPlay, onSignOut, onBack }: ArchiveHubProps)
           <h2 id="special-heading" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             Special archive
           </h2>
-          <div className="mt-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-4">
+          <div className="mt-3 rounded-2xl border-2 border-[var(--neo-line)] bg-surface shadow-neo-sm p-4">
             <p className="text-sm text-slate-600 dark:text-slate-300">
               Words that never appear as the daily puzzle. A random one each time.
             </p>
@@ -136,7 +136,7 @@ export function ArchiveHub({ tier, onPlay, onSignOut, onBack }: ArchiveHubProps)
                 ? 'You have one in progress'
                 : `${remaining} of ${limit} left today · ${getSpecialPoolSize()} in the pool`}
             </p>
-            <Button onClick={playSpecial} disabled={specialDisabled} className="mt-3 w-full h-11 bg-indigo-600 text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:bg-slate-200 disabled:text-slate-600 dark:disabled:bg-slate-800 dark:disabled:text-slate-400">
+            <Button onClick={playSpecial} disabled={specialDisabled} className="mt-3 w-full h-11 disabled:bg-slate-200 disabled:text-slate-600 dark:disabled:bg-slate-800 dark:disabled:text-slate-400">
               {inProgress ? 'Continue your puzzle' : specialDisabled ? 'Come back tomorrow' : 'Play a random word'}
             </Button>
             {specialDisabled && (

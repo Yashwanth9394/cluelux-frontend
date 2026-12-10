@@ -163,7 +163,7 @@ export function GameBoard({ guesses, currentGuess, evaluations, maxGuesses, word
                 <div className={`
                   flex gap-1 justify-center transition-all duration-500
                   ${row.isWinningRow
-                    ? 'p-2 rounded-xl bg-gradient-to-r from-amber-50/80 via-yellow-50 to-amber-50/80 dark:from-amber-950/20 dark:via-yellow-950/30 dark:to-amber-950/20 shadow-lg animate-glow-pulse'
+                    ? 'p-2 rounded-xl bg-pastel-butter/60 border-2 border-[var(--neo-line)] shadow-neo-sm'
                     : ''
                   }
                   ${shouldShake ? 'animate-shake' : ''}
@@ -190,7 +190,7 @@ export function GameBoard({ guesses, currentGuess, evaluations, maxGuesses, word
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-4">
           <div 
             ref={popupRef}
-            className="bg-surface rounded-2xl shadow-xl p-8 max-w-md w-full border border-edge"
+            className="bg-pastel-butter rounded-2xl shadow-neo p-8 max-w-md w-full border-2 border-[var(--neo-line)] [&_*]:!text-[#2a2723]"
           >
             <div className="flex items-start gap-4">
               <div className="text-4xl">

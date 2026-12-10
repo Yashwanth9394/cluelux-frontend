@@ -21,11 +21,12 @@ import type { TileState, KeyState, GameStatus, GameState, HintState, GameMode } 
 import { getCombinedGreeting, getDiscoveryMessage, getVictoryMessage } from './utils/personality';
 
 // Import API service
-import { fetchDailyWordWithRetry, formatDailyWordForGame, recordPlay, EMPTY_CHALLENGE } from './services/api';
-import type { Challenge } from './services/api';
+import { fetchDailyWordWithRetry, formatDailyWordForGame, recordPlay, recordVisit, EMPTY_CHALLENGE } from './services/api';
+import type { Challenge, VisitStage } from './services/api';
 import { pushProgress } from './services/syncService';
 
 import { shareResult } from './lib/shareCard';
+import { describeStreak, effectiveStreak } from './lib/streakMilestones';
 import { RecapCard } from './components/RecapCard';
 import { SettingsDialog } from './components/SettingsDialog';
 import { ArchiveExperience } from './components/archive/ArchiveExperience';
@@ -37,6 +38,7 @@ import { getAccessTier } from './lib/archiveStore';
 import { saveActiveView, loadActiveView } from './lib/vocabStore';
 import { trackGuess, trackHintRevealed, trackGameEnd, trackModeSwitch, trackShare, trackDropOff } from './lib/analytics';
 import { NEO_BUTTER, NEO_MINT } from './lib/neo';
+import { ClueLuxLogo } from './components/ClueLuxLogo';
 
 // The archive and special puzzles stay dark unless this is explicitly on.
 const ARCHIVE_ENABLED = import.meta.env.VITE_FEATURE_ARCHIVE === 'true';
@@ -141,6 +143,7 @@ export default function App() {
       const formattedData = formatDailyWordForGame(data);
       setChallenge(formattedData);
       setHintStates(initializeHints(formattedData.hints));
+      recordVisit('opened', formattedData.date);
     } catch (error) {
       console.error('Failed to load daily word:', error);
       setLoadFailed(true);
@@ -304,6 +307,7 @@ export default function App() {
     setCurrentGuess('');
     setHintsUsedPerGuess(newHintsUsedPerGuess);
     trackGuess('daily', newGuesses.length, challenge.wordLength);
+    if (newGuesses.length === 1 && gameMode === 'daily') recordVisit('started', challenge.date);
 
     // Update keyboard
     const newKeyStates = updateKeyboardState(keyStates, currentGuess, evaluation);
@@ -337,7 +341,7 @@ export default function App() {
       // Daily challenge only - practice completions aren't "today's puzzle"
       // and shouldn't count toward or be compared against that total.
       if (gameMode === 'daily') {
-        recordPlay(challenge.date, true, newGuesses.length).then(setPlaysToday);
+        recordPlay(challenge.date, true, newGuesses.length, 'daily', getRevealedHintsCount(hintStates)).then(setPlaysToday);
       }
 
       // Steve Jobs: SILENCE is golden
@@ -375,7 +379,7 @@ export default function App() {
       pushProgress();
 
       if (gameMode === 'daily') {
-        recordPlay(challenge.date, false, newGuesses.length).then(setPlaysToday);
+        recordPlay(challenge.date, false, newGuesses.length, 'daily', getRevealedHintsCount(hintStates)).then(setPlaysToday);
       }
       return;
     }
@@ -401,6 +405,12 @@ export default function App() {
     const newHintStates = revealHint(hintStates, index);
     setHintStates(newHintStates);
 
+    // Count the person once per hint, only when a hint really opened mid-game
+    // (not a locked one, and not one read after the puzzle is over).
+    if (gameStatus === 'playing' && gameMode === 'daily' && !hintStates[index]?.revealed && newHintStates[index]?.revealed && index < 5) {
+      recordVisit(`hint${index + 1}` as VisitStage, challenge.date);
+    }
+
     // Save updated state
     const currentState = loadGameState();
     if (currentState) {
@@ -421,6 +431,8 @@ export default function App() {
       evaluations,
       hintsUsed: totalHintsUsed,
       won: gameStatus === 'won',
+      maxGuesses: MAX_GUESSES,
+      totalHints: hintStates.length,
     });
 
     if (result === 'shared') {
@@ -444,8 +456,16 @@ export default function App() {
         {/* Header */}
         <header className="border-b border-edge bg-paper">
           <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between">
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-gray-900 dark:text-gray-100">
-              ClueLux
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-gray-900 dark:text-gray-100 flex items-center gap-2">
+              <a
+                href="/"
+                onClick={() => saveActiveView('daily')}
+                aria-label="ClueLux home"
+                className="flex items-center gap-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--neo-line)]"
+              >
+                <ClueLuxLogo size={48} />
+                ClueLux
+              </a>
             </h1>
           </div>
         </header>
@@ -473,8 +493,16 @@ export default function App() {
 
         <header className="border-b border-edge bg-paper">
           <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between">
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-gray-900 dark:text-gray-100">
-              ClueLux
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-gray-900 dark:text-gray-100 flex items-center gap-2">
+              <a
+                href="/"
+                onClick={() => saveActiveView('daily')}
+                aria-label="ClueLux home"
+                className="flex items-center gap-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--neo-line)]"
+              >
+                <ClueLuxLogo size={48} />
+                ClueLux
+              </a>
             </h1>
           </div>
         </header>
@@ -530,8 +558,16 @@ export default function App() {
               instead of pushing the icon buttons off-screen at large text sizes */}
           <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-gray-900 dark:text-gray-100">
-                ClueLux
+              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-gray-900 dark:text-gray-100 flex items-center gap-2">
+                <a
+                  href="/"
+                  onClick={() => saveActiveView('daily')}
+                  aria-label="ClueLux home"
+                  className="flex items-center gap-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--neo-line)]"
+                >
+                  <ClueLuxLogo size={48} />
+                  ClueLux
+                </a>
               </h1>
               <div className="relative">
                 <button
@@ -544,15 +580,15 @@ export default function App() {
                 {showViewDropdown && (
                   <>
                     <div className="fixed inset-0 z-30" onClick={() => setShowViewDropdown(false)} />
-                    <div className="absolute top-full left-0 mt-1 z-40 bg-surface border border-edge rounded-lg shadow-lg overflow-hidden min-w-[110px]">
+                    <div className="absolute top-full left-0 mt-2 z-40 bg-surface border-2 border-[var(--neo-line)] rounded-xl shadow-neo overflow-hidden min-w-[120px]">
                       {(['daily', 'archive'] as const).map((v) => (
                         <button
                           key={v}
                           onClick={() => { changeView(v); setShowViewDropdown(false); }}
-                          className={`w-full text-left px-3 py-2 text-xs font-medium transition-colors ${
+                          className={`w-full text-left px-3 py-2 text-xs font-bold transition-colors ${
                             view === v
                               ? 'bg-pastel-lilac text-[#2a2723]'
-                              : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800'
+                              : 'text-ink hover:bg-pastel-butter/50'
                           }`}
                         >
                           {v.charAt(0).toUpperCase() + v.slice(1)}
@@ -586,8 +622,10 @@ export default function App() {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => setShowSettings(true)}
+              onClick={() => setShowSettings((open) => !open)}
               aria-label="Settings"
+              aria-expanded={showSettings}
+              data-settings-toggle
               className="hover:bg-gray-100 dark:hover:bg-slate-800 w-9 h-9"
             >
               <GearIcon className="h-4 w-4" />
@@ -678,9 +716,20 @@ export default function App() {
                   {gameStatus === 'won' && getRevealedHintsCount(hintStates) === 0 && (
                     <p className="text-sm text-amber-600 dark:text-amber-400 font-medium mt-1">⚡ No hints needed</p>
                   )}
+                  {challenge.metadata.example && (
+                    <p className="mt-3 text-sm italic text-gray-700 dark:text-gray-300">“{challenge.metadata.example}”</p>
+                  )}
+                  {challenge.metadata.origin && (
+                    <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">{challenge.metadata.origin}</p>
+                  )}
                   {playsToday !== null && (
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
                       {playsToday.toLocaleString()} {playsToday === 1 ? 'play' : 'plays'} today
+                    </p>
+                  )}
+                  {challenge.metadata.yesterdayPlayers != null && (
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      Yesterday {challenge.metadata.yesterdayPlayers.toLocaleString()} players
                     </p>
                   )}
                 </div>
@@ -718,6 +767,23 @@ export default function App() {
                   </div>
                 )}
 
+                {gameStatus === 'won' && gameMode === 'daily' && (() => {
+                  const streakNote = describeStreak(effectiveStreak(stats, challenge.date), stats.maxStreak);
+                  return streakNote ? (
+                    <p className="text-center text-sm font-medium text-gray-700 dark:text-gray-300">{streakNote}</p>
+                  ) : null;
+                })()}
+
+                {gameStatus === 'won' && gameMode === 'daily' && stats.graceUsedDate === challenge.date && (
+                  <p className="text-center text-xs text-gray-500 dark:text-gray-400">
+                    Your weekly grace day covered the day you missed, so the streak lives.
+                  </p>
+                )}
+
+                {gameMode === 'daily' && timeUntilNext !== '0:00:00' && (
+                  <p className="text-center text-sm text-gray-500 dark:text-gray-400">See you tomorrow, same time.</p>
+                )}
+
                 {/* Action buttons */}
                 <div className="flex flex-col gap-2">
                   <Button onClick={handleShare} className={`w-full ${NEO_BUTTER}`}>
@@ -745,37 +811,39 @@ export default function App() {
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>How to Play ClueLux</DialogTitle>
-            <DialogDescription className="space-y-4 text-left">
-              <p>Guess the word in {MAX_GUESSES} tries!</p>
-              
-              <div>
-                <h4 className="font-semibold mb-2">Rules:</h4>
-                <ul className="list-disc list-inside space-y-1 text-sm">
-                  <li>Each guess must be a valid {challenge.wordLength}-letter word</li>
-                  <li>The color of tiles will change after each guess</li>
-                  <li>🟩 Green = correct letter in correct position</li>
-                  <li>🟨 Yellow = correct letter in wrong position</li>
-                  <li>⬜ Gray = letter not in word</li>
-                </ul>
-              </div>
+            <DialogDescription asChild>
+              <div className="space-y-5 text-left text-ink">
+                <p className="font-semibold">Guess the word in {MAX_GUESSES} tries!</p>
 
-              <div>
-                <h4 className="font-semibold mb-2">Hints:</h4>
-                <p className="text-sm mb-2">
-                  Each wrong guess unlocks a new hint. Click any unlocked hint to reveal it.
-                </p>
-                <ul className="list-disc list-inside space-y-1 text-sm">
-                  <li>Earlier hints are harder, later hints are easier</li>
-                  <li>Hints reveal in order — unlock the next one by revealing the last</li>
-                  <li>Use fewer hints to show your skill!</li>
-                </ul>
-              </div>
+                <div>
+                  <h4 className="inline-block mb-2 px-2.5 py-0.5 rounded-lg border-2 border-[var(--neo-line)] bg-pastel-mint text-[#2a2723] shadow-neo-sm font-display font-bold text-sm">Rules</h4>
+                  <ul className="space-y-2 text-sm">
+                    <li>Each guess must be a valid {challenge.wordLength}-letter word</li>
+                    <li>The color of tiles will change after each guess</li>
+                    <li className="flex items-center gap-2.5"><span className="h-6 w-6 shrink-0 rounded-md border-2 border-ink/80 bg-tile-correct shadow-pop" aria-hidden="true" />Green = correct letter in correct position</li>
+                    <li className="flex items-center gap-2.5"><span className="h-6 w-6 shrink-0 rounded-md border-2 border-ink/80 bg-tile-present shadow-pop" aria-hidden="true" />Yellow = correct letter in wrong position</li>
+                    <li className="flex items-center gap-2.5"><span className="h-6 w-6 shrink-0 rounded-md border-2 border-ink/80 bg-tile-absent shadow-pop" aria-hidden="true" />Gray = letter not in word</li>
+                  </ul>
+                </div>
 
-              <div>
-                <h4 className="font-semibold mb-2">Daily Challenge:</h4>
-                <p className="text-sm">
-                  A new word is available every day. Come back tomorrow for a fresh challenge!
-                </p>
+                <div>
+                  <h4 className="inline-block mb-2 px-2.5 py-0.5 rounded-lg border-2 border-[var(--neo-line)] bg-pastel-butter text-[#2a2723] shadow-neo-sm font-display font-bold text-sm">Hints</h4>
+                  <p className="text-sm mb-2">
+                    Each wrong guess unlocks a new hint. Click any unlocked hint to reveal it.
+                  </p>
+                  <ul className="space-y-1.5 text-sm">
+                    <li>Earlier hints are harder, later hints are easier</li>
+                    <li>Hints reveal in order: unlock the next one by revealing the last</li>
+                    <li>Use fewer hints to show your skill!</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 className="inline-block mb-2 px-2.5 py-0.5 rounded-lg border-2 border-[var(--neo-line)] bg-pastel-lilac text-[#2a2723] shadow-neo-sm font-display font-bold text-sm">Daily Challenge</h4>
+                  <p className="text-sm">
+                    A new word is available every day. Come back tomorrow for a fresh challenge!
+                  </p>
+                </div>
               </div>
             </DialogDescription>
           </DialogHeader>
@@ -803,7 +871,7 @@ export default function App() {
                     <div className="text-xs text-gray-600 dark:text-gray-400">Win Rate</div>
                   </div>
                   <div className="text-center p-4 bg-pastel-pink [&_div]:!text-[#2a2723] rounded-2xl border-2 border-[var(--neo-line)] shadow-neo-sm">
-                    <div className="text-3xl font-bold text-gray-900 dark:text-gray-100">{stats.currentStreak}</div>
+                    <div className="text-3xl font-bold text-gray-900 dark:text-gray-100">{effectiveStreak(stats, challenge.date)}</div>
                     <div className="text-xs text-gray-600 dark:text-gray-400">Current Streak</div>
                   </div>
                   <div className="text-center p-4 bg-pastel-lilac [&_div]:!text-[#2a2723] rounded-2xl border-2 border-[var(--neo-line)] shadow-neo-sm">

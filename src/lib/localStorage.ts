@@ -3,6 +3,7 @@
  */
 
 import type { GameState, GameStats } from '../types/game.types';
+import { lastWinDateOf, streakAfterLoss, streakAfterWin } from './streakMilestones';
 
 const GAME_STATE_KEY = 'cluelux_game_state';
 const STATS_KEY = 'cluelux_stats';
@@ -106,6 +107,7 @@ export function loadStats(): GameStats {
         maxNoHintStreak: stats.maxNoHintStreak ?? 0,
         totalGuesses: stats.totalGuesses ?? 0,
         avgGuessesPerGame: stats.avgGuessesPerGame ?? 0,
+        lastWinDate: lastWinDateOf(stats),
         practice,
       };
     }
@@ -202,17 +204,17 @@ export function updateStats(
   const newNoHintStreak = isWin && usedNoHints
     ? previousStats.noHintStreak + 1
     : 0;
+  const newStreak = isWin
+    ? streakAfterWin({ ...previousStats }, gameState.date)
+    : streakAfterLoss({ ...previousStats });
 
   return {
     ...previousStats,
     totalGames: newTotalGames,
     wins: previousStats.wins + (isWin ? 1 : 0),
     losses: previousStats.losses + (isWin ? 0 : 1),
-    currentStreak: isWin ? previousStats.currentStreak + 1 : 0,
-    maxStreak: Math.max(
-      previousStats.maxStreak,
-      isWin ? previousStats.currentStreak + 1 : previousStats.currentStreak
-    ),
+    ...newStreak,
+    maxStreak: Math.max(previousStats.maxStreak, newStreak.currentStreak),
     hintsUsed: newHintsUsed,
     avgHintsPerGame: newHintsUsed / newTotalGames,
     totalGuesses: newTotalGuesses,

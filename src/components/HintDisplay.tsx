@@ -61,10 +61,10 @@ export function HintDisplay({ hints, onRevealHint, gameOver = false }: HintDispl
         )}
         <button
           onClick={() => setIsExpanded(!isExpanded)}
-          className={`relative z-10 w-full flex items-center justify-between px-3 py-2 rounded-[6px] hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors ${
+          className={`relative z-10 w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-pastel-butter/40 transition-colors ${
             showStreak
               ? 'bg-surface border-0'
-              : 'bg-surface border border-edge'
+              : 'bg-surface border-2 border-[var(--neo-line)] shadow-neo-sm'
           }`}
         >
           <div className="flex items-center gap-2">
@@ -95,7 +95,7 @@ export function HintDisplay({ hints, onRevealHint, gameOver = false }: HintDispl
               return (
                 <Card
                   key={hint.index}
-                  className="p-2.5 bg-blue-50 dark:bg-blue-950/20 border-blue-300 dark:border-blue-800 shadow-sm"
+                  className="p-2.5 bg-pastel-sky rounded-xl border-2 border-[var(--neo-line)] shadow-neo-sm [&_*]:!text-[#2a2723]"
                 >
                   <div className="flex items-start gap-2">
                     <span className="text-xs text-blue-500 dark:text-blue-400 font-semibold shrink-0">Hint {hint.index + 1}:</span>
@@ -109,7 +109,7 @@ export function HintDisplay({ hints, onRevealHint, gameOver = false }: HintDispl
               return (
                 <Card
                   key={hint.index}
-                  className="p-2.5 bg-gray-50 dark:bg-slate-800/50 border-edge cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-800"
+                  className="p-2.5 bg-surface rounded-xl border-2 border-edge cursor-pointer hover:bg-pastel-butter/40"
                   onClick={() => handlePostGameHintClick(hint.index)}
                 >
                   <div className="flex items-center gap-2">
@@ -130,7 +130,7 @@ export function HintDisplay({ hints, onRevealHint, gameOver = false }: HintDispl
               return (
                 <Card
                   key={hint.index}
-                  className="p-2.5 bg-gray-50 dark:bg-slate-800/30 border-edge opacity-60"
+                  className="p-2.5 bg-surface rounded-xl border-2 border-dashed border-edge opacity-70"
                 >
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-gray-400 dark:text-gray-500 font-semibold shrink-0">Hint {hint.index + 1}:</span>
@@ -143,13 +143,13 @@ export function HintDisplay({ hints, onRevealHint, gameOver = false }: HintDispl
             return (
               <Card
                 key={hint.index}
-                className="p-2.5 bg-yellow-50 dark:bg-yellow-950/20 border-yellow-200 dark:border-yellow-800 cursor-pointer hover:bg-yellow-100 dark:hover:bg-yellow-900/30 hover:shadow-md transition-all duration-300"
+                className="p-2.5 bg-pastel-butter rounded-xl border-2 border-[var(--neo-line)] shadow-neo-sm cursor-pointer hover:-translate-x-px hover:-translate-y-px active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all duration-150"
                 onClick={() => onRevealHint(hint.index)}
               >
                 <div className="flex items-center justify-between w-full">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-yellow-600 dark:text-yellow-500 text-xs leading-none animate-pulse" aria-hidden="true">●</span>
-                    <p className="text-xs font-medium text-yellow-700 dark:text-yellow-400">
+                    <span className="text-[#2a2723] text-xs leading-none animate-pulse" aria-hidden="true">●</span>
+                    <p className="text-xs font-bold text-[#2a2723]">
                       Reveal Hint {hint.index + 1}
                     </p>
                   </div>

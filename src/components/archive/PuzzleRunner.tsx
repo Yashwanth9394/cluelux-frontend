@@ -108,7 +108,7 @@ export function PuzzleRunner({ puzzle, title, onExit }: PuzzleRunnerProps) {
     if (isWinningGuess(evaluation)) {
       setStatus('won');
       persist({ guesses: newGuesses, evaluations: newEvaluations, hints: hintStates, perGuess: newPerGuess, status: 'won' });
-      recordPlay(recordDate, true, newGuesses.length, mode);
+      recordPlay(recordDate, true, newGuesses.length, mode, getRevealedHintsCount(hintStates));
       return;
     }
 
@@ -124,7 +124,7 @@ export function PuzzleRunner({ puzzle, title, onExit }: PuzzleRunnerProps) {
       perGuess: newPerGuess,
       status: finished ? 'lost' : 'playing',
     });
-    if (finished) recordPlay(recordDate, false, newGuesses.length, mode);
+    if (finished) recordPlay(recordDate, false, newGuesses.length, mode, getRevealedHintsCount(newHints));
   };
 
   const handleRevealHint = (index: number) => {
@@ -154,8 +154,8 @@ export function PuzzleRunner({ puzzle, title, onExit }: PuzzleRunnerProps) {
   const revealed = getRevealedHintsCount(hintStates);
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-950 flex flex-col font-sans">
-      <header className="border-b border-slate-200 dark:border-slate-800">
+    <div className="min-h-screen bg-paper flex flex-col font-sans">
+      <header className="border-b border-edge">
         <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
           <Button variant="ghost" onClick={onExit} className="-ml-2 h-11 px-3 text-sm">
             <span aria-hidden="true" className="mr-1">←</span> Archive
@@ -213,7 +213,7 @@ export function PuzzleRunner({ puzzle, title, onExit }: PuzzleRunnerProps) {
             <p className="text-center text-sm text-slate-600 dark:text-slate-300">
               The word was <span className="font-mono font-medium tracking-wide">{puzzle.answer}</span>
             </p>
-            <Button onClick={onExit} className="w-full h-11 bg-indigo-600 text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-slate-800">Back to archive</Button>
+            <Button onClick={onExit} className="w-full h-11 disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-slate-800">Back to archive</Button>
           </div>
         )}
       </main>

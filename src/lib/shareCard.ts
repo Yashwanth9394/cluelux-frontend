@@ -12,16 +12,23 @@ function buildEmojiGrid(evaluations: TileState[][]): string {
     .join('\n');
 }
 
+const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+const spell = (n: number) => NUMBER_WORDS[n] ?? String(n);
+
 export function buildShareText(opts: {
   gameNumber: number;
   evaluations: TileState[][];
   hintsUsed: number;
   won: boolean;
+  maxGuesses: number;
+  totalHints: number;
 }): string {
-  const { gameNumber, evaluations, hintsUsed, won } = opts;
-  const guessText = won ? `Solved in ${evaluations.length}` : 'X';
+  const { gameNumber, evaluations, hintsUsed, won, maxGuesses, totalHints } = opts;
+  const guessText = won ? `Solved in ${evaluations.length}/${maxGuesses}` : `X/${maxGuesses}`;
   const hintText = hintsUsed === 0 ? '⚡ No hints' : `⚡ ${hintsUsed} hint${hintsUsed > 1 ? 's' : ''}`;
-  return `ClueLux #${gameNumber} — ${guessText} · ${hintText}\n\n${buildEmojiGrid(evaluations)}\n\ncluelux.com`;
+  // Same first line every day so the post is recognisable at a glance.
+  const tagline = `One word. ${spell(maxGuesses)} guesses. ${spell(totalHints)} clues.`;
+  return `ClueLux #${gameNumber} · ${tagline}\n${guessText} · ${hintText}\n\n${buildEmojiGrid(evaluations)}\n\ncluelux.com`;
 }
 
 // Text-only share (no image attached) so the emoji grid is what actually lands
@@ -31,6 +38,8 @@ export async function shareResult(opts: {
   evaluations: TileState[][];
   hintsUsed: number;
   won: boolean;
+  maxGuesses: number;
+  totalHints: number;
 }): Promise<'shared' | 'clipboard' | 'failed'> {
   const text = buildShareText(opts);
 

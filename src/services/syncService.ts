@@ -1,6 +1,7 @@
 import { getUser } from '../lib/auth';
 import { loadGameState, saveGameState, loadStats, saveStats } from '../lib/localStorage';
 import type { GameState, GameStats } from '../types/game.types';
+import { mergeStreaks } from '../lib/streakMilestones';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 const DIRECT_API_URL = API_BASE_URL.includes('cloudfront.net')
@@ -71,7 +72,7 @@ function mergeStats(local: GameStats, remote: GameStats): GameStats {
     totalGames: Math.max(local.totalGames, remote.totalGames),
     wins: Math.max(local.wins, remote.wins),
     losses: Math.max(local.losses, remote.losses),
-    currentStreak: Math.max(local.currentStreak, remote.currentStreak),
+    ...mergeStreaks({ ...local }, { ...remote }),
     maxStreak: Math.max(local.maxStreak, remote.maxStreak),
     hintsUsed: Math.max(local.hintsUsed, remote.hintsUsed),
     avgHintsPerGame: local.totalGames >= remote.totalGames ? local.avgHintsPerGame : remote.avgHintsPerGame,

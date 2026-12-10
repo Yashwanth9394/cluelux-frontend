@@ -52,8 +52,10 @@ export interface GameStats {
   totalGames: number;
   wins: number;
   losses: number;
-  currentStreak: number;
+  currentStreak: number; // consecutive days with a win (see lib/streakMilestones)
   maxStreak: number;
+  lastWinDate?: string; // YYYY-MM-DD of the most recent daily win
+  graceUsedDate?: string; // YYYY-MM-DD the weekly grace day last saved a streak
   hintsUsed: number;
   avgHintsPerGame: number;
   totalGuesses: number;

@@ -26,27 +26,51 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
     setUserState(null);
   };
 
+  // Close on outside click or Escape. There is deliberately no full-screen
+  // click-catcher behind the panel: it used to cover the gear button, so the
+  // gear could not close the panel it had opened. The gear (marked with
+  // data-settings-toggle) is skipped here and toggles the panel itself.
   useEffect(() => {
     if (!open) return;
-    const handler = (e: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+    const onPointerDown = (e: MouseEvent) => {
+      const target = e.target as Element;
+      if (target.closest?.('[data-settings-toggle]')) return;
+      if (panelRef.current && !panelRef.current.contains(target)) {
         onOpenChange(false);
       }
     };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onOpenChange(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, [open, onOpenChange]);
 
   if (!open) return null;
 
   return (
     <>
-      <div className="fixed inset-0 z-40" onClick={() => onOpenChange(false)} />
       <div
         ref={panelRef}
-        className="fixed top-12 right-4 z-50 w-64 bg-surface border border-edge rounded-xl shadow-xl p-4 space-y-4"
+        role="dialog"
+        aria-label="Settings"
+        className="fixed top-[4.75rem] right-4 z-50 w-64 bg-surface border-2 border-[var(--neo-line)] rounded-2xl shadow-neo p-4 space-y-4"
       >
-        <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">Settings</h3>
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">Settings</h3>
+          <button
+            type="button"
+            onClick={() => onOpenChange(false)}
+            aria-label="Close settings"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[var(--neo-line)] bg-pastel-pink text-[#2a2723] text-base font-bold leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--neo-line)]"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
 
         {/* Dark mode toggle */}
         <div className="flex items-center justify-between">
@@ -55,20 +79,20 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
             onClick={toggle}
             role="switch"
             aria-checked={isDark}
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
-              isDark ? 'bg-amber-500' : 'bg-gray-300 dark:bg-slate-600'
+            className={`relative inline-flex h-7 w-12 items-center rounded-full border-2 border-[var(--neo-line)] shadow-neo-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--neo-line)] ${
+              isDark ? 'bg-pastel-butter' : 'bg-tile-absent'
             }`}
           >
             <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
-                isDark ? 'translate-x-6' : 'translate-x-1'
+              className={`inline-block h-4 w-4 transform rounded-full border-2 border-[var(--neo-line)] bg-surface transition-transform ${
+                isDark ? 'translate-x-6' : 'translate-x-0.5'
               }`}
             />
           </button>
         </div>
 
         {/* Divider */}
-        <div className="h-px bg-gray-200 dark:bg-slate-700" />
+        <div className="h-0.5 bg-edge" />
 
         {/* Account section */}
         {user ? (

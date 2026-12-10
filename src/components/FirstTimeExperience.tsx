@@ -69,7 +69,7 @@ export function FirstTimeExperience({ onComplete }: FirstTimeExperienceProps) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="bg-surface rounded-2xl shadow-2xl p-8 max-w-md w-full border border-edge"
+            className="bg-surface rounded-2xl shadow-neo p-8 max-w-md w-full border-2 border-[var(--neo-line)]"
           >
             <div className="text-center space-y-6">
               <div>
@@ -97,7 +97,7 @@ export function FirstTimeExperience({ onComplete }: FirstTimeExperienceProps) {
               )}
 
               {/* Color legend */}
-              <div className="space-y-2 text-left bg-paper rounded-lg p-4">
+              <div className="space-y-3 text-left bg-paper rounded-xl p-4 border-2 border-edge">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 bg-tile-correct border-2 border-ink/80 shadow-pop rounded-md"></div>
                   <span className="text-sm text-gray-700 dark:text-gray-300">Right spot</span>
@@ -125,7 +125,7 @@ export function FirstTimeExperience({ onComplete }: FirstTimeExperienceProps) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="bg-surface rounded-2xl shadow-2xl p-8 max-w-md w-full border border-edge"
+            className="bg-surface rounded-2xl shadow-neo p-8 max-w-md w-full border-2 border-[var(--neo-line)]"
           >
             <div className="text-center space-y-6">
               <div>
@@ -140,7 +140,7 @@ export function FirstTimeExperience({ onComplete }: FirstTimeExperienceProps) {
 
               {/* Hint bar examples */}
               <div className="space-y-4 py-4">
-                <div className="flex items-center gap-4 bg-paper rounded-lg p-4">
+                <div className="flex items-center gap-4 bg-paper rounded-xl p-4 border-2 border-edge">
                   <div className="relative h-1 w-2 bg-slate-300 dark:bg-slate-700 opacity-20 rounded-full"></div>
                   <span className="text-sm text-gray-700 dark:text-gray-300">Locked hint</span>
                 </div>
@@ -149,14 +149,14 @@ export function FirstTimeExperience({ onComplete }: FirstTimeExperienceProps) {
                   <motion.div
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="flex items-center gap-4 bg-amber-50 dark:bg-amber-950/30 rounded-lg p-4 border-2 border-amber-500"
+                    className="flex items-center gap-4 bg-pastel-butter rounded-xl p-4 border-2 border-[var(--neo-line)] shadow-neo-sm"
                   >
-                    <div className="relative h-1 w-8 bg-amber-500 rounded-full animate-hint-breathe shadow-[0_0_8px_rgba(251,191,36,0.5)]"></div>
-                    <span className="text-sm font-medium text-amber-900 dark:text-amber-200">Click the glow!</span>
+                    <div className="relative h-1.5 w-8 bg-[#2a2723] rounded-full animate-hint-breathe"></div>
+                    <span className="text-sm font-bold text-[#2a2723]">Click the glow!</span>
                   </motion.div>
                 )}
 
-                <div className="flex items-center gap-4 bg-paper rounded-lg p-4">
+                <div className="flex items-center gap-4 bg-paper rounded-xl p-4 border-2 border-edge">
                   <div className="relative h-1 w-3 bg-blue-500 opacity-60 rounded-full"></div>
                   <span className="text-sm text-gray-700 dark:text-gray-300">Already viewed</span>
                 </div>

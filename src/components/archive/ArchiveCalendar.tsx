@@ -67,7 +67,7 @@ export function ArchiveCalendar({ today, floor, openDays, toneFor, loadingDate, 
           onClick={() => setMonth(shiftMonth(month, -1))}
           disabled={!canGoBack}
           aria-label="Previous month"
-          className="grid h-11 w-11 place-items-center rounded-lg text-slate-700 hover:bg-slate-100 disabled:opacity-30 dark:text-slate-200 dark:hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+          className="grid h-11 w-11 place-items-center rounded-lg border-2 border-[var(--neo-line)] bg-surface text-ink font-bold shadow-neo-sm transition-all hover:bg-pastel-butter/50 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-30 disabled:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--neo-line)]"
         >
           <span aria-hidden="true">←</span>
         </button>
@@ -79,7 +79,7 @@ export function ArchiveCalendar({ today, floor, openDays, toneFor, loadingDate, 
           onClick={() => setMonth(shiftMonth(month, 1))}
           disabled={!canGoForward}
           aria-label="Next month"
-          className="grid h-11 w-11 place-items-center rounded-lg text-slate-700 hover:bg-slate-100 disabled:opacity-30 dark:text-slate-200 dark:hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+          className="grid h-11 w-11 place-items-center rounded-lg border-2 border-[var(--neo-line)] bg-surface text-ink font-bold shadow-neo-sm transition-all hover:bg-pastel-butter/50 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-30 disabled:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--neo-line)]"
         >
           <span aria-hidden="true">→</span>
         </button>
@@ -134,10 +134,8 @@ export function ArchiveCalendar({ today, floor, openDays, toneFor, loadingDate, 
               onClick={() => onSelect(date)}
               disabled={loadingDate !== null}
               aria-label={`${label}: ${TONE_TEXT[tone]}`}
-              className={`relative grid h-11 min-w-0 place-items-center rounded-lg border text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:opacity-60 ${
-                tone === 'won'
-                  ? 'border-emerald-500/50 bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200'
-                  : 'border-indigo-400/60 bg-indigo-50 text-indigo-900 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-100 dark:hover:bg-indigo-900'
+              className={`relative grid h-11 min-w-0 place-items-center rounded-lg border-2 border-[var(--neo-line)] text-sm font-bold text-[#2a2723] shadow-neo-sm transition-all hover:brightness-95 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--neo-line)] disabled:opacity-60 ${
+                tone === 'won' ? 'bg-pastel-mint' : tone === 'lost' ? 'bg-pastel-pink' : 'bg-pastel-sky'
               }`}
             >
               {busy ? '…' : day}

@@ -9,11 +9,12 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-md",
+        default:
+          "bg-pastel-butter text-[#2a2723] border-2 border-[var(--neo-line)] shadow-neo-sm rounded-xl font-bold hover:-translate-x-px hover:-translate-y-px active:translate-x-[2px] active:translate-y-[2px] active:shadow-none",
         destructive:
           "bg-destructive text-white hover:bg-destructive/90 hover:shadow-md focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
         outline:
-          "border bg-background text-foreground hover:bg-accent hover:text-accent-foreground hover:shadow-sm dark:bg-input/30 dark:border-input dark:hover:bg-input/50",
+          "border-2 border-[var(--neo-line)] bg-surface text-ink shadow-neo-sm rounded-xl font-bold hover:bg-pastel-sky/40 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80 hover:shadow-sm",
         ghost:

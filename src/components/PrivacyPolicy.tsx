@@ -21,7 +21,7 @@ export function PrivacyPolicy({ onBack }: { onBack: () => void }) {
           <section>
             <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-2">What ClueLux is</h2>
             <p>
-              ClueLux is a free daily word puzzle game. You can play without creating an account.
+              ClueLux is a daily word puzzle game. You can play without creating an account.
               If you choose to sign in with Google, you get additional features like progress sync
               across devices and access to the archive.
             </p>
@@ -41,6 +41,12 @@ export function PrivacyPolicy({ onBack }: { onBack: () => void }) {
                 We store this to identify your account and sync your game progress.
               </li>
               <li>
+                <strong>A daily visitor count:</strong> so we know roughly how many people play,
+                your device creates a random ID (not linked to your name, email or account) and
+                sends it when you open the game and when you make your first guess. We keep
+                each ID for a few days only, then delete it. The daily totals contain no IDs.
+              </li>
+              <li>
                 <strong>Game data:</strong> your stats (wins, streaks, guess distribution)
                 are stored locally on your device. If you sign in, they're also stored on
                 our servers so you can access them from other devices.
@@ -51,7 +57,7 @@ export function PrivacyPolicy({ onBack }: { onBack: () => void }) {
           <section>
             <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-2">What we don't collect</h2>
             <ul className="list-disc pl-5 space-y-1.5">
-              <li>Payment information (ClueLux is free)</li>
+              <li>Payment information (ClueLux doesn't take payments)</li>
               <li>Location data</li>
               <li>Contacts or phone data</li>
               <li>Passwords (Google handles authentication directly)</li>

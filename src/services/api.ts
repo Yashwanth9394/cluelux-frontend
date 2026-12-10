@@ -3,12 +3,19 @@
  */
 
 import { track } from '../lib/analytics';
+import { getVisitorId } from '../lib/visitorId';
 
 export interface DailyWordResponse {
   date: string;
   word: string;
   hints: string[];
   fact?: string;
+  /** A short sentence using the word, shown after the game. */
+  example?: string;
+  /** Where the word comes from, shown after the game. */
+  origin?: string;
+  /** Yesterday's player count. The backend leaves it out when it is too small to show. */
+  yesterdayPlayers?: number;
 }
 
 // Backend API endpoint - update this after deploying CDK stack
@@ -217,13 +224,15 @@ export async function recordPlay(
   date: string | null,
   won?: boolean,
   guesses?: number,
-  mode: 'daily' | 'archive' | 'random' = 'daily'
+  mode: 'daily' | 'archive' | 'random' = 'daily',
+  hints?: number
 ): Promise<number | null> {
   try {
     let url = `${getDirectApiUrl()}/daily-word/plays?mode=${mode}`;
     if (date) url += `&date=${date}`;
     if (won !== undefined) url += `&won=${won}`;
     if (guesses !== undefined) url += `&guesses=${guesses}`;
+    if (hints !== undefined) url += `&hints=${hints}`;
     const response = await fetch(url, { method: 'POST', cache: 'no-store' });
     if (!response.ok) return null;
     const data = await response.json();
@@ -231,6 +240,42 @@ export async function recordPlay(
   } catch (error) {
     console.error('Error recording play:', error);
     return null;
+  }
+}
+
+/**
+ * Tells the backend this device reached a stage of today's puzzle ("opened" =
+ * the word loaded, "started" = first guess). The backend counts each device once
+ * per day per stage, so reloads and retries are harmless. Fire-and-forget: a
+ * failed count must never disturb the game.
+ */
+export type VisitStage = 'opened' | 'started' | 'hint1' | 'hint2' | 'hint3' | 'hint4' | 'hint5';
+
+export async function recordVisit(stage: VisitStage, date: string): Promise<void> {
+  const sentKey = `cluelux_visit_${stage}_${date}`;
+  try {
+    if (sessionStorage.getItem(sentKey)) return;
+  } catch {
+    // sessionStorage blocked: send anyway, the backend de-duplicates.
+  }
+  const url = `${getDirectApiUrl()}/daily-word/visit?stage=${stage}&date=${encodeURIComponent(date)}&id=${encodeURIComponent(getVisitorId())}`;
+  // The backend can briefly refuse a call when many people arrive at once, so
+  // try up to three times with a short random wait. Counting twice is harmless.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const response = await fetch(url, { method: 'POST', cache: 'no-store', keepalive: true });
+      if (response.ok) {
+        try {
+          sessionStorage.setItem(sentKey, '1');
+        } catch {
+          // ignore
+        }
+        return;
+      }
+    } catch {
+      // Offline or blocked: fall through and retry.
+    }
+    await sleep(300 + Math.random() * 1200);
   }
 }
 
@@ -258,6 +303,9 @@ export function formatDailyWordForGame(data: DailyWordResponse) {
       category: 'general',
       generatedAt: data.date,
       fact: data.fact,
+      example: data.example,
+      origin: data.origin,
+      yesterdayPlayers: data.yesterdayPlayers,
     },
   };
 }
@@ -277,5 +325,5 @@ export const EMPTY_CHALLENGE: Challenge = {
   answerLower: '',
   hints: [],
   validWords: [],
-  metadata: { difficulty: '', category: '', generatedAt: '', fact: undefined },
+  metadata: { difficulty: '', category: '', generatedAt: '', fact: undefined, example: undefined, origin: undefined, yesterdayPlayers: undefined },
 };

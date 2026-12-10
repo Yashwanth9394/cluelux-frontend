@@ -59,7 +59,7 @@ function LoadingSpinner({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
   
   return (
     <motion.div
-      className={`${sizeClasses[size]} border-4 border-gray-200 border-t-indigo-600 rounded-full`}
+      className={`${sizeClasses[size]} border-4 border-gray-200 border-t-ink rounded-full`}
       animate={{ rotate: 360 }}
       transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
     />
