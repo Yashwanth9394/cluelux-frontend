@@ -469,7 +469,7 @@ export default function App() {
                 aria-label="ClueLux home"
                 className="flex items-center gap-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--neo-line)]"
               >
-                <ClueLuxLogo size={48} />
+                <ClueLuxLogo size={30} />
                 ClueLux
               </a>
             </h1>
@@ -506,7 +506,7 @@ export default function App() {
                 aria-label="ClueLux home"
                 className="flex items-center gap-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--neo-line)]"
               >
-                <ClueLuxLogo size={48} />
+                <ClueLuxLogo size={30} />
                 ClueLux
               </a>
             </h1>
@@ -571,7 +571,7 @@ export default function App() {
                   aria-label="ClueLux home"
                   className="flex items-center gap-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--neo-line)]"
                 >
-                  <ClueLuxLogo size={48} />
+                  <ClueLuxLogo size={30} />
                   ClueLux
                 </a>
               </h1>

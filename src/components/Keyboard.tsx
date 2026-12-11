@@ -78,7 +78,7 @@ export const Keyboard = memo(function Keyboard({ onKeyPress, onBackspace, onEnte
                 <Button
                   onClick={() => handleClick(key)}
                   disabled={keyDisabled}
-                  aria-label={key === 'BACK' ? 'Backspace' : undefined}
+                  aria-label={key === 'BACK' ? 'Backspace' : key === 'ENTER' ? 'Enter' : undefined}
                   className={`
                     h-14 sm:h-16 border-2
                     ${isSpecial ? 'w-full p-0 text-xs sm:text-sm font-extrabold' : 'w-full p-0 text-base sm:text-lg font-bold'}
@@ -101,6 +101,8 @@ export const Keyboard = memo(function Keyboard({ onKeyPress, onBackspace, onEnte
                   
                   {key === 'BACK' ? (
                     <span className="text-lg sm:text-xl relative z-10" aria-hidden="true">⌫</span>
+                  ) : key === 'ENTER' ? (
+                    <span className="text-lg sm:text-xl relative z-10" aria-hidden="true">↵</span>
                   ) : (
                     <span className="uppercase relative z-10 drop-shadow-sm">{key}</span>
                   )}

@@ -1,17 +1,7 @@
 import { useState } from 'react';
-import type { CSSProperties } from 'react';
 import { Card } from './ui/card';
 import { canRevealHint } from '../lib/hintManager';
 import type { HintState } from '../types/game.types';
-
-const STREAK_SEGMENTS = Array.from({ length: 16 }, (_, i) => {
-  const t = i / 15;
-  return {
-    offset: (i + 1) * 0.9,
-    opacity: Math.pow(1 - t, 1.4) * 0.98,
-    color: i < 4 ? '#ffe6a3' : '#f5b83d',
-  };
-});
 
 interface HintDisplayProps {
   hints: HintState[];
@@ -25,9 +15,6 @@ export function HintDisplay({ hints, onRevealHint, gameOver = false }: HintDispl
   const revealedCount = hints.filter(h => h.revealed).length;
   const unlockedCount = hints.filter(h => h.unlocked).length;
 
-  const unrevealedUnlocked = hints.filter(h => h.unlocked && !h.revealed).length;
-  const showStreak = !gameOver && unrevealedUnlocked > 0 && !isExpanded;
-
   const handlePostGameHintClick = (index: number) => {
     setSolvedWithoutToast(index);
     setTimeout(() => setSolvedWithoutToast(null), 2500);
@@ -35,37 +22,10 @@ export function HintDisplay({ hints, onRevealHint, gameOver = false }: HintDispl
 
   return (
     <div className="w-full max-w-2xl mx-auto mb-2">
-      <div className={`rounded-lg ${showStreak ? 'hint-streak relative p-[2px]' : ''}`}>
-        {showStreak && (
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0 h-full w-full"
-          >
-            {STREAK_SEGMENTS.map((seg, i) => (
-              <rect
-                key={i}
-                x="1"
-                y="1"
-                width="calc(100% - 2px)"
-                height="calc(100% - 2px)"
-                rx="7"
-                ry="7"
-                pathLength={100}
-                className="hint-streak-seg"
-                stroke={seg.color}
-                strokeOpacity={seg.opacity}
-                style={{ '--off': `${seg.offset}px` } as CSSProperties}
-              />
-            ))}
-          </svg>
-        )}
+      <div className="rounded-lg">
         <button
           onClick={() => setIsExpanded(!isExpanded)}
-          className={`relative z-10 w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-pastel-butter/40 transition-colors ${
-            showStreak
-              ? 'bg-surface border-0'
-              : 'bg-surface border-2 border-[var(--neo-line)] shadow-neo-sm'
-          }`}
+          className="relative z-10 w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-pastel-butter/40 transition-colors bg-surface border-2 border-[var(--neo-line)] shadow-neo-sm"
         >
           <div className="flex items-center gap-2">
             <span className="text-base">💡</span>
