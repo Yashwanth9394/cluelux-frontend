@@ -786,10 +786,6 @@ export default function App() {
                   </p>
                 )}
 
-                {gameMode === 'daily' && timeUntilNext !== '0:00:00' && (
-                  <p className="text-center text-sm text-gray-500 dark:text-gray-400">See you tomorrow, same time.</p>
-                )}
-
                 {/* Action buttons */}
                 <div className="flex flex-col gap-2">
                   <Button onClick={handleShare} className={`w-full ${NEO_BUTTER}`}>
