@@ -10,10 +10,23 @@ interface FirstTimeExperienceProps {
 }
 
 const TUTORIAL_DAYS_KEY = 'tutorialDaysSeen';
-const MAX_TUTORIAL_DAYS = 3;
+// Shown once per browser, ever. It is recorded the moment it appears, so closing the
+// page halfway never brings it back. The (i) button still opens the how-to-play help.
+const MAX_TUTORIAL_DAYS = 1;
 
 export function FirstTimeExperience({ onComplete }: FirstTimeExperienceProps) {
   const [step, setStep] = useState(1);
+
+  // Record it as seen as soon as it is shown.
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(TUTORIAL_DAYS_KEY);
+      const days: string[] = raw ? JSON.parse(raw) : [];
+      const today = new Date().toISOString().slice(0, 10);
+      if (!days.includes(today)) days.push(today);
+      localStorage.setItem(TUTORIAL_DAYS_KEY, JSON.stringify(days));
+    } catch { /* ignore */ }
+  }, []);
   const [showTiles, setShowTiles] = useState(false);
   const [tileStates, setTileStates] = useState<TileState[]>(['filled', 'filled', 'filled', 'filled', 'filled']);
   const [showHintBar, setShowHintBar] = useState(false);
