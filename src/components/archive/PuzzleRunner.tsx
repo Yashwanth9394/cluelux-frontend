@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { preloadWordList } from '../../lib/validationEngine';
 import { GameBoard } from '../GameBoard';
 import { Keyboard } from '../Keyboard';
 import { HintDisplay } from '../HintDisplay';
@@ -31,6 +32,7 @@ interface PuzzleRunnerProps {
 export function PuzzleRunner({ puzzle, title, onExit }: PuzzleRunnerProps) {
   const wordLength = puzzle.answer.length;
   const maxGuesses = getMaxAttempts(wordLength);
+  useEffect(() => { void preloadWordList(wordLength); }, [wordLength]);
 
   const [guesses, setGuesses] = useState<string[]>([]);
   const [evaluations, setEvaluations] = useState<TileState[][]>([]);

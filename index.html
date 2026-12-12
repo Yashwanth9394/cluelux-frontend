@@ -24,8 +24,24 @@
         })();
       </script>
 
-      <link rel="preconnect" href="%VITE_API_URL%" crossorigin />
-      <link rel="preload" href="%VITE_API_URL%/daily-word" as="fetch" crossorigin />
+      <script>
+        // Start fetching today's word right now, in parallel with the app download.
+        // Only on the real site, where /daily-word is passed through to the CDN.
+        (function () {
+          try {
+            var h = location.hostname;
+            if (h !== 'cluelux.com' && h !== 'www.cluelux.com') return;
+            if (location.search.indexOf('date=') !== -1) return;
+            var d = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+            var p = fetch('/daily-word?v=' + d, { cache: 'no-store' }).then(function (r) {
+              if (!r.ok) throw new Error('word ' + r.status);
+              return r.json();
+            });
+            p.catch(function () {});
+            window.__earlyWord = { date: d, promise: p };
+          } catch (e) {}
+        })();
+      </script>
 
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

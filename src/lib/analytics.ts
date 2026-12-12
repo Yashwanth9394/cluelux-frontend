@@ -1,28 +1,43 @@
-import posthog from 'posthog-js';
-
 const POSTHOG_KEY = import.meta.env.VITE_POSTHOG_KEY as string | undefined;
 const POSTHOG_HOST = (import.meta.env.VITE_POSTHOG_HOST as string) || 'https://us.i.posthog.com';
 
-let initialized = false;
+// PostHog is heavy (the library plus extra scripts), so it is loaded after the game
+// is already on screen. Events fired before it is ready wait in a small queue and
+// are sent once it starts, so nothing is lost.
+type PostHog = typeof import('posthog-js').default;
+let client: PostHog | null = null;
+let started = false;
+const queue: Array<[string, Record<string, unknown> | undefined]> = [];
 
 export function initAnalytics() {
-  if (initialized || !POSTHOG_KEY) return;
-  posthog.init(POSTHOG_KEY, {
-    api_host: POSTHOG_HOST,
-    autocapture: true,
-    capture_pageview: true,
-    capture_pageleave: true,
-    persistence: 'localStorage',
-    session_recording: {
-      recordCrossOriginIframes: false,
-    },
-  });
-  initialized = true;
+  if (started || !POSTHOG_KEY) return;
+  started = true;
+  const start = () => {
+    import('posthog-js')
+      .then(({ default: posthog }) => {
+        posthog.init(POSTHOG_KEY, {
+          api_host: POSTHOG_HOST,
+          autocapture: true,
+          capture_pageview: true,
+          capture_pageleave: true,
+          persistence: 'localStorage',
+          // The session recorder and survey scripts are large and unused.
+          disable_session_recording: true,
+          disable_surveys: true,
+        });
+        client = posthog;
+        for (const [event, props] of queue.splice(0)) posthog.capture(event, props);
+      })
+      .catch(() => { queue.length = 0; });
+  };
+  if (document.readyState === 'complete') setTimeout(start, 1500);
+  else window.addEventListener('load', () => setTimeout(start, 1500), { once: true });
 }
 
 export function track(event: string, properties?: Record<string, unknown>) {
-  if (!initialized) return;
-  posthog.capture(event, properties);
+  if (!started) return;
+  if (client) client.capture(event, properties);
+  else if (queue.length < 50) queue.push([event, properties]);
 }
 
 // Game-specific tracking helpers

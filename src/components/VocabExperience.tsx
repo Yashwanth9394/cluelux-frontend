@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { preloadWordList } from '../lib/validationEngine';
 import { GameBoard } from './GameBoard';
 import { Keyboard } from './Keyboard';
 import { HintDisplay } from './HintDisplay';
@@ -77,6 +78,7 @@ export function VocabExperience({ onExit }: VocabExperienceProps) {
 
   const currentWord = vocabPack[currentWordIndex];
   const MAX_GUESSES = getMaxAttempts(currentWord?.wordLength ?? 5);
+  useEffect(() => { void preloadWordList(currentWord?.wordLength ?? 5); }, [currentWord?.wordLength]);
 
   // Restore per-word game state
   const cws = savedState?.currentWordState;

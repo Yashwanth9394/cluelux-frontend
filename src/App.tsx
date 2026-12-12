@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { GameBoard } from './components/GameBoard';
 import { Keyboard } from './components/Keyboard';
 import { HintDisplay } from './components/HintDisplay';
@@ -10,6 +10,7 @@ import { Toaster } from './components/ui/sonner';
 import { toast } from 'sonner';
 
 // Import our game engines
+import { preloadWordList } from './lib/validationEngine';
 import { evaluateGuess, isWinningGuess, getMaxAttempts, updateKeyboardState, initializeKeyboardState, validateGuessInput } from './lib/gameEngine';
 import { initializeHints, updateHintStates, revealHint, getRevealedHintsCount } from './lib/hintManager';
 import { saveGameState, loadGameState, clearGameState, loadStats, saveStats, updateStats, isCurrentGameToday, hasTodayBeenPlayed } from './lib/localStorage';
@@ -29,11 +30,11 @@ import { shareResult } from './lib/shareCard';
 import { describeStreak, effectiveStreak } from './lib/streakMilestones';
 import { RecapCard } from './components/RecapCard';
 import { SettingsDialog } from './components/SettingsDialog';
-import { ArchiveExperience } from './components/archive/ArchiveExperience';
-import { Dashboard } from './components/Dashboard';
+const ArchiveExperience = lazy(() => import('./components/archive/ArchiveExperience').then((m) => ({ default: m.ArchiveExperience })));
+const Dashboard = lazy(() => import('./components/Dashboard').then((m) => ({ default: m.Dashboard })));
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { VocabExperience } from './components/VocabExperience';
-import { ReviseExperience } from './components/ReviseExperience';
+const VocabExperience = lazy(() => import('./components/VocabExperience').then((m) => ({ default: m.VocabExperience })));
+const ReviseExperience = lazy(() => import('./components/ReviseExperience').then((m) => ({ default: m.ReviseExperience })));
 import { getAccessTier } from './lib/archiveStore';
 import { saveActiveView, loadActiveView } from './lib/vocabStore';
 import { trackGuess, trackHintRevealed, trackGameEnd, trackModeSwitch, trackShare, trackDropOff } from './lib/analytics';
@@ -148,6 +149,7 @@ export default function App() {
       const data = await fetchDailyWordWithRetry();
       const formattedData = formatDailyWordForGame(data);
       setChallenge(formattedData);
+      void preloadWordList(formattedData.wordLength);
       setHintStates(initializeHints(formattedData.hints));
       recordVisit('opened', formattedData.date);
     } catch (error) {
@@ -529,21 +531,21 @@ export default function App() {
   if (view === 'dashboard') {
     return (
       <ErrorBoundary label="Dashboard failed to load">
-        <Dashboard onBack={() => { window.location.hash = ''; changeView('daily'); }} adminCode="cluelux-2026-ops" />
+        <Suspense fallback={null}><Dashboard onBack={() => { window.location.hash = ''; changeView('daily'); }} adminCode="cluelux-2026-ops" /></Suspense>
       </ErrorBoundary>
     );
   }
 
   if (view === 'archive') {
-    return <ArchiveExperience onExit={() => changeView('daily')} />;
+    return <Suspense fallback={null}><ArchiveExperience onExit={() => changeView('daily')} /></Suspense>;
   }
 
   if (view === 'vocab') {
-    return <VocabExperience onExit={() => { trackDropOff('vocab', 'exit'); changeView('daily'); }} />;
+    return <Suspense fallback={null}><VocabExperience onExit={() => { trackDropOff('vocab', 'exit'); changeView('daily'); }} /></Suspense>;
   }
 
   if (view === 'revise') {
-    return <ReviseExperience onExit={() => { trackDropOff('revise', 'exit'); changeView('daily'); }} />;
+    return <Suspense fallback={null}><ReviseExperience onExit={() => { trackDropOff('revise', 'exit'); changeView('daily'); }} /></Suspense>;
   }
 
   const isFinished = gameStatus !== 'playing';

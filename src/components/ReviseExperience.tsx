@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { preloadWordList } from '../lib/validationEngine';
 import { GameBoard } from './GameBoard';
 import { Keyboard } from './Keyboard';
 import { HintDisplay } from './HintDisplay';
@@ -113,6 +114,7 @@ interface ReviseWordPlayerProps {
 
 function ReviseWordPlayer({ word, performance, wordIndex, totalWords, results, sessionComplete, onFinish, onNext, onExit }: ReviseWordPlayerProps) {
   const MAX_GUESSES = getMaxAttempts(word.wordLength);
+  useEffect(() => { void preloadWordList(word.wordLength); }, [word.wordLength]);
   const [guesses, setGuesses] = useState<string[]>([]);
   const [currentGuess, setCurrentGuess] = useState('');
   const [evaluations, setEvaluations] = useState<TileState[][]>([]);

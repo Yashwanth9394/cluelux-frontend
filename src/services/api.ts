@@ -18,6 +18,12 @@ export interface DailyWordResponse {
   yesterdayPlayers?: number;
 }
 
+declare global {
+  interface Window {
+    __earlyWord?: { date: string; promise: Promise<DailyWordResponse> };
+  }
+}
+
 // Backend API endpoint - update this after deploying CDK stack
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
@@ -109,20 +115,32 @@ export async function fetchDailyWord(signal?: AbortSignal, baseUrl: string = API
     // edge cache (prod) and is harmless there either way, but without this
     // the player's own browser also honors it - which silently serves stale
     // data for hours against the UAT backend (no CDN in front to begin with).
-    const response = await fetch(fullUrl, {
-      method: 'GET',
-      cache: 'no-store',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      signal,
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+    // index.html starts this same request before the app has even downloaded, so the
+    // word is usually already here. It is used once; any problem falls through to a
+    // normal request below.
+    let data: DailyWordResponse | undefined;
+    const early = typeof window !== 'undefined' ? window.__earlyWord : undefined;
+    if (early && baseUrl === '' && mustBeToday !== null && early.date === mustBeToday) {
+      window.__earlyWord = undefined;
+      try { data = await early.promise; } catch { data = undefined; }
     }
 
-    const data: DailyWordResponse = await response.json();
+    if (!data) {
+      const response = await fetch(fullUrl, {
+        method: 'GET',
+        cache: 'no-store',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        signal,
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      data = await response.json() as DailyWordResponse;
+    }
     
     // Validate response
     if (!data.word || !data.hints || !Array.isArray(data.hints)) {
@@ -170,6 +188,16 @@ const FALLBACK_API_URL: string | null = getDirectApiUrl() !== API_BASE_URL ? get
 // single route on UAT/local.
 const PRIMARY_ROUTE = FALLBACK_API_URL !== null ? 'cdn' : 'api';
 
+// On the real site the word is requested from cluelux.com itself (Amplify passes
+// /daily-word through to the CDN). Same site means the browser makes no cross-site
+// request, so there is no CORS check to fail - Chrome was blocking the direct CDN
+// call. Anywhere else (UAT, local) the configured API address is used unchanged.
+const SAME_ORIGIN_HOSTS = ['cluelux.com', 'www.cluelux.com'];
+const PRIMARY_BASE =
+  typeof window !== 'undefined' && API_BASE_URL.includes('cloudfront.net') && SAME_ORIGIN_HOSTS.includes(window.location.hostname)
+    ? ''
+    : API_BASE_URL;
+
 /** A short, non-identifying label for why an attempt failed (no URLs, no text). */
 function failureReason(error: unknown): string {
   if (error instanceof DOMException && error.name === 'AbortError') return 'timeout';
@@ -201,7 +229,7 @@ export async function fetchDailyWordWithRetry(): Promise<DailyWordResponse> {
     const timer = setTimeout(() => controller.abort(), WORD_FETCH_TIMEOUT_MS);
     const fallbackUrl = attempt % 2 === 1 ? FALLBACK_API_URL : null;
     const route = fallbackUrl !== null ? 'lambda' : PRIMARY_ROUTE;
-    const baseUrl = fallbackUrl ?? API_BASE_URL;
+    const baseUrl = fallbackUrl ?? PRIMARY_BASE;
     try {
       const data = await fetchDailyWord(controller.signal, baseUrl);
       track('word_load', { route, attempts: attempt + 1, failed, duration_ms: Date.now() - started });
