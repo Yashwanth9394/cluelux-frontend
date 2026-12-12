@@ -538,7 +538,7 @@ export default function App() {
             />
           </div>
           <div className="w-full max-w-2xl mx-auto mb-2">
-            <div className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-surface border-2 border-[var(--neo-line)] shadow-neo-sm opacity-60" aria-hidden="true">
+            <div className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-surface border-2 border-[var(--neo-line)] shadow-neo-sm" aria-hidden="true">
               <span className="text-sm font-medium text-gray-700 dark:text-gray-300"><span className="text-base mr-2">💡</span>View hints</span>
               <span className="text-gray-500 text-xs leading-none">▼</span>
             </div>
