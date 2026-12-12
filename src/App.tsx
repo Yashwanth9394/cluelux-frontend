@@ -478,14 +478,14 @@ export default function App() {
           </div>
         </header>
 
-        {/* Loading State */}
-        <main className="flex-1 flex items-center justify-center">
-          <div className="text-center space-y-4">
-            <div className="relative w-16 h-16 mx-auto">
-              <div className="absolute inset-0 border-4 border-gray-200 dark:border-gray-700 rounded-full"></div>
-              <div className="absolute inset-0 border-4 border-amber-500 border-t-transparent rounded-full animate-spin"></div>
+        {/* Loading State: same placeholder picture the HTML shows, so nothing jumps */}
+        <main aria-busy="true">
+          <div className="sk-body">
+            <div className="sk-grid" style={{ ['--cols' as string]: (window as unknown as { __cols?: number }).__cols ?? 6 }}>
+              {Array.from({ length: 36 }, (_, i) => <i key={i} />)}
             </div>
-            <p className="text-gray-600 dark:text-gray-400 font-medium">Loading today's puzzle...</p>
+            <div className="sk-keys"><b /><b /><b /></div>
+            <p className="sk-note" role="status">Loading today's puzzle…</p>
           </div>
         </main>
       </div>
