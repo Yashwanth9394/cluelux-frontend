@@ -521,8 +521,9 @@ export default function App() {
 
         {/* Loading State: a playable grid right away. Typing works now; the word is checked as soon as it arrives. */}
         <main className="flex-1 max-w-4xl mx-auto w-full px-4 py-1 overflow-x-hidden" aria-busy="true">
+          {/* Same spot as the "attempts" line, so nothing moves when the game appears. Screen readers still hear it. */}
           <div className="text-center mb-1">
-            <p className="text-gray-500 dark:text-gray-400 text-xs" role="status">Loading today's puzzle…</p>
+            <p className="text-gray-500 dark:text-gray-400 text-xs" role="status"><span className="sr-only">Loading today's puzzle</span>&nbsp;</p>
           </div>
           <div className="mb-1">
             <GameBoard
