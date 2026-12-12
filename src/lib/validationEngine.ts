@@ -22,6 +22,11 @@ const loaders: Record<number, () => Promise<{ default: unknown }>> = {
 const validWordSets: Record<number, Set<string>> = {};
 const loading: Record<number, Promise<void>> = {};
 
+/** True once the dictionary for this length is in memory. */
+export function isWordListReady(length: number): boolean {
+  return validWordSets[length] !== undefined;
+}
+
 /** Start (or await) loading the dictionary for a word length. Safe to call many times. */
 export function preloadWordList(length: number): Promise<void> {
   if (validWordSets[length]) return Promise.resolve();

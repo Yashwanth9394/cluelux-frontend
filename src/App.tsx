@@ -10,7 +10,7 @@ import { Toaster } from './components/ui/sonner';
 import { toast } from 'sonner';
 
 // Import our game engines
-import { preloadWordList } from './lib/validationEngine';
+import { preloadWordList, isWordListReady } from './lib/validationEngine';
 import { evaluateGuess, isWinningGuess, getMaxAttempts, updateKeyboardState, initializeKeyboardState, validateGuessInput } from './lib/gameEngine';
 import { initializeHints, updateHintStates, revealHint, getRevealedHintsCount } from './lib/hintManager';
 import { saveGameState, loadGameState, clearGameState, loadStats, saveStats, updateStats, isCurrentGameToday, hasTodayBeenPlayed } from './lib/localStorage';
@@ -88,6 +88,15 @@ export default function App() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [gameMode, setGameMode] = useState<GameMode>('daily');
   const MAX_GUESSES = getMaxAttempts(challenge.wordLength);
+  // Grid width to show before the real word length is known: what the early request
+  // already told us, else the length last time, else 6. The grid snaps to the truth
+  // as soon as the word arrives.
+  const provisionalLength = (() => {
+    const early = (window as unknown as { __cols?: number }).__cols;
+    if (early) return early;
+    try { const last = Number(localStorage.getItem('cluelux_last_len')); if (last >= 5 && last <= 8) return last; } catch { /* ignore */ }
+    return 6;
+  })();
 
   // Tutorial state
   const [showTutorial, setShowTutorial] = useState(() => {
@@ -100,6 +109,10 @@ export default function App() {
   // Game state
   const [guesses, setGuesses] = useState<string[]>([]);
   const [currentGuess, setCurrentGuess] = useState('');
+  // Letters typed before today's word has arrived. They are kept aside and move into the
+  // real guess once the true word length is known (cut to fit if the word is shorter).
+  const [preGuess, setPreGuess] = useState('');
+  const [pendingEnter, setPendingEnter] = useState(false);
   const [evaluations, setEvaluations] = useState<TileState[][]>([]);
   const [keyStates, setKeyStates] = useState<Record<string, KeyState>>(initializeKeyboardState());
   const [gameStatus, setGameStatus] = useState<GameStatus>('playing');
@@ -150,6 +163,7 @@ export default function App() {
       const formattedData = formatDailyWordForGame(data);
       setChallenge(formattedData);
       void preloadWordList(formattedData.wordLength);
+      try { localStorage.setItem('cluelux_last_len', String(formattedData.wordLength)); } catch { /* storage unavailable */ }
       setHintStates(initializeHints(formattedData.hints));
       recordVisit('opened', formattedData.date);
     } catch (error) {
@@ -210,7 +224,22 @@ export default function App() {
       // Start fresh game
       clearGameState();
     }
+
+    // Carry over anything typed while the word was still on its way.
+    if (preGuess) {
+      const finishedToday = savedState && isCurrentGameToday(challenge.date) && savedState.gameStatus !== 'playing';
+      if (!finishedToday) setCurrentGuess(preGuess.slice(0, challenge.wordLength));
+      setPreGuess('');
+    }
   }, [isLoading, loadFailed, challenge]);
+
+  // Enter pressed before the word arrived: run it once the word is here and the row is full.
+  useEffect(() => {
+    if (isLoading || loadFailed || !pendingEnter) return;
+    if (preGuess !== '') return; // the typed letters are still moving into the real row
+    setPendingEnter(false);
+    if (currentGuess.length === challenge.wordLength && gameStatus === 'playing') handleEnter();
+  }, [isLoading, loadFailed, pendingEnter, currentGuess, preGuess]);
 
   // Keyboard input handling
   useEffect(() => {
@@ -228,7 +257,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentGuess, guesses, gameStatus]);
+  }, [currentGuess, guesses, gameStatus, isLoading, preGuess, provisionalLength]);
 
   // Auto-show result when game ends (delayed for victory animation)
   useEffect(() => {
@@ -277,16 +306,28 @@ export default function App() {
   }, []);
 
   const handleKeyPress = (key: string) => {
+    if (isLoading) {
+      if (preGuess.length < provisionalLength) setPreGuess(preGuess + key);
+      return;
+    }
     if (currentGuess.length < challenge.wordLength) {
       setCurrentGuess(currentGuess + key);
     }
   };
 
   const handleBackspace = () => {
+    if (isLoading) { setPreGuess(preGuess.slice(0, -1)); return; }
     setCurrentGuess(currentGuess.slice(0, -1));
   };
 
-  const handleEnter = () => {
+  const handleEnter = (afterWait = false) => {
+    if (isLoading) { if (preGuess.length > 0) setPendingEnter(true); return; }
+    // The dictionary for this word length may still be downloading (typed-ahead Enter, slow
+    // connection). Wait for it, so a made-up word is never accepted as a guess.
+    if (afterWait !== true && !isWordListReady(challenge.wordLength)) {
+      void preloadWordList(challenge.wordLength).then(() => handleEnter(true));
+      return;
+    }
     // Validate guess
     const validation = validateGuessInput(currentGuess, challenge.wordLength);
     
@@ -478,14 +519,39 @@ export default function App() {
           </div>
         </header>
 
-        {/* Loading State: same placeholder picture the HTML shows, so nothing jumps */}
-        <main aria-busy="true">
-          <div className="sk-body">
-            <div className="sk-grid" style={{ ['--cols' as string]: (window as unknown as { __cols?: number }).__cols ?? 6 }}>
-              {Array.from({ length: 36 }, (_, i) => <i key={i} />)}
+        {/* Loading State: a playable grid right away. Typing works now; the word is checked as soon as it arrives. */}
+        <main className="flex-1 max-w-4xl mx-auto w-full px-4 py-1 overflow-x-hidden" aria-busy="true">
+          <div className="text-center mb-1">
+            <p className="text-gray-500 dark:text-gray-400 text-xs" role="status">Loading today's puzzle…</p>
+          </div>
+          <div className="mb-1">
+            <GameBoard
+              guesses={[]}
+              currentGuess={preGuess}
+              evaluations={[]}
+              maxGuesses={6}
+              wordLength={provisionalLength}
+              hints={[]}
+              gameStatus="playing"
+              shakeRow={null}
+            />
+          </div>
+          <div className="w-full max-w-2xl mx-auto mb-2">
+            <div className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-surface border-2 border-[var(--neo-line)] shadow-neo-sm opacity-60" aria-hidden="true">
+              <span className="text-sm font-medium text-gray-700 dark:text-gray-300"><span className="text-base mr-2">💡</span>View hints</span>
+              <span className="text-gray-500 text-xs leading-none">▼</span>
             </div>
-            <div className="sk-keys"><b /><b /><b /></div>
-            <p className="sk-note" role="status">Loading today's puzzle…</p>
+          </div>
+          <div className="mt-1">
+            <Keyboard
+              onKeyPress={handleKeyPress}
+              onEnter={() => handleEnter()}
+              onBackspace={handleBackspace}
+              keyStates={keyStates}
+              disabled={false}
+              currentGuessLength={preGuess.length}
+              wordLength={provisionalLength}
+            />
           </div>
         </main>
       </div>
@@ -688,7 +754,7 @@ export default function App() {
           <div className="mt-1">
             <Keyboard
               onKeyPress={handleKeyPress}
-              onEnter={handleEnter}
+              onEnter={() => handleEnter()}
               onBackspace={handleBackspace}
               keyStates={keyStates}
               disabled={false}
