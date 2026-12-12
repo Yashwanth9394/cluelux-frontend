@@ -2,7 +2,6 @@ import { useState, useEffect, lazy, Suspense } from 'react';
 import { GameBoard } from './components/GameBoard';
 import { Keyboard } from './components/Keyboard';
 import { HintDisplay } from './components/HintDisplay';
-import { FirstTimeExperience, shouldShowTutorial } from './components/FirstTimeExperience';
 import { Button } from './components/ui/button';
 import { Alert, AlertDescription } from './components/ui/alert';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from './components/ui/dialog';
@@ -97,14 +96,6 @@ export default function App() {
     try { const last = Number(localStorage.getItem('cluelux_last_len')); if (last >= 5 && last <= 8) return last; } catch { /* ignore */ }
     return 6;
   })();
-
-  // Tutorial state
-  const [showTutorial, setShowTutorial] = useState(() => {
-    if (!shouldShowTutorial()) return false;
-    // Don't show tutorial if the user already finished today's puzzle
-    const saved = loadGameState();
-    return !saved || saved.gameStatus === 'playing';
-  });
 
   // Game state
   const [guesses, setGuesses] = useState<string[]>([]);
@@ -620,11 +611,6 @@ export default function App() {
   return (
     <div className="min-h-screen bg-paper flex flex-col font-sans">
       <Toaster />
-
-      {/* First Time Experience Tutorial */}
-      {showTutorial && (
-        <FirstTimeExperience onComplete={() => setShowTutorial(false)} />
-      )}
 
       {/* Header - Clean and minimal with 8px grid spacing */}
       <header className="border-b border-edge bg-paper">
